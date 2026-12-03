@@ -1,7 +1,7 @@
 // Recepten (D34): de Receptenkist als onderdeel van Bijdehand. Functionaliteit eerst; de opmaak volgt later.
 // Lijst (zoeken op naam, label of ingrediënt; A–Z) · detail om mee te koken (porties omrekenen, afvinken, stap-timers, scherm blijft aan)
 // · bewerken in een venster (ook via het JSON-template dat Claude in de chat teruggeeft).
-import { Check, ClipboardCopy, ExternalLink, Globe, Minus, Pause, Pencil, Play, Plus, RotateCcw, Search as SearchIcon, Star, StarHalf, Timer, Trash2, Undo2, X } from 'lucide-react';
+import { Check, ClipboardCopy, ExternalLink, Minus, Pause, Pencil, Play, Plus, RotateCcw, Search as SearchIcon, Star, StarHalf, Timer, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AutoText, BrandHeader, BrandPanel, Empty, Section, Sheet, TopBar, TypeIcon } from '../components/ui';
 import type { FieldValue, Item } from '../data/model';
@@ -9,7 +9,7 @@ import {
   fieldsFromTemplate, formatDuration, parseIngredient, parseServings, scaleAmount, stepSeconds, TAG_GROUPS, formatIngredient, firstGrapheme,
 } from '../data/recipe';
 import * as repo from '../data/repo';
-import { formatDate, fold, localDate } from '../data/util';
+import { fold } from '../data/util';
 import { useData, useToast } from '../ui/context';
 import { tracked, useDraft } from '../ui/draft';
 import { afterSheetsClosed, goBack, navigate } from '../ui/router';
@@ -17,21 +17,19 @@ import { afterSheetsClosed, goBack, navigate } from '../ui/router';
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const list = (v: unknown) => (Array.isArray(v) ? (v as string[]).filter((x) => typeof x === 'string' && x.trim()) : []);
 const stars = (i: Item) => (typeof i.fields.stars === 'number' ? i.fields.stars : 0);
-const made = (i: Item) => (typeof i.fields.timesMade === 'number' ? i.fields.timesMade : 0);
-const today = () => localDate(new Date());
 const COLLECTION = '/verzameling/recipe';
 
 
 /** Titel zonder emoji of leestekens vooraan, voor A–Z. */
 const sortTitle = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '');
 
-function StarsView({ value }: { value: number }) {
-  if (!value) return null;
+function StarsView({ value, size = 13, empty = false }: { value: number; size?: number; empty?: boolean }) {
+  if (!value && !empty) return null;
   return (
     <span className="stars stars-sm" aria-label={`${String(value).replace('.', ',')} van 5 sterren`}>
       {Array.from({ length: 5 }, (_, n) => {
         const fill = value - n;
-        return fill >= 1 ? <Star key={n} size={13} fill="currentColor" className="on" /> : fill > 0 ? <StarHalf key={n} size={13} fill="currentColor" className="on" /> : <Star key={n} size={13} className="off" />;
+        return fill >= 1 ? <Star key={n} size={size} fill="currentColor" className="on" /> : fill > 0 ? <StarHalf key={n} size={size} fill="currentColor" className="on" /> : <Star key={n} size={size} className="off" />;
       })}
     </span>
   );
@@ -388,15 +386,8 @@ export function RecipeDetail({ item }: { item: Item }) {
     try { await navigator.clipboard.writeText(text); toast('Boodschappenlijst gekopieerd'); } catch { toast('Kopiëren lukte niet'); }
   };
 
-  const times = made(item);
-  const markMade = () => void tracked(repo.updateItem(item.id, (cur) => ({ fields: { ...cur.fields, timesMade: made(cur) + 1, lastMade: today() } })));
-  const unmark = () => {
-    const prev = { timesMade: f.timesMade ?? null, lastMade: f.lastMade ?? null };
-    void tracked(repo.updateItem(item.id, (cur) => ({ fields: { ...cur.fields, timesMade: made(cur) > 1 ? made(cur) - 1 : null, lastMade: made(cur) > 1 ? cur.fields.lastMade : null } })));
-    toast('Teruggezet', { action: { label: 'Ongedaan maken', run: () => void repo.updateItem(item.id, (cur) => ({ fields: { ...cur.fields, ...prev } })) } });
-  };
   const url = /^https?:\/\//i.test(str(f.url)) ? str(f.url) : '';
-  const labels = list(f.traits);
+  const [rating, setRating] = useState(false);
 
   // Twee tabbladen (Ingrediënten | Bereiding), wisselen met tikken of horizontaal vegen.
   const [tab, setTab] = useState<'ing' | 'prep'>('ing');
@@ -421,7 +412,6 @@ export function RecipeDetail({ item }: { item: Item }) {
     goBack(COLLECTION);
     toast('Naar prullenbak verplaatst', { action: { label: 'Ongedaan maken', run: () => void repo.restoreItem(item.id) } });
   };
-  const sub = [str(f.prepTime), base === null && str(f.servings) ? `voor ${str(f.servings)}` : ''].filter(Boolean).join(' · ');
 
   return (
     <div className="screen">
@@ -429,26 +419,16 @@ export function RecipeDetail({ item }: { item: Item }) {
       <div className="r-head">
         <h1 className="r-title rc-title">{str(f.icon) && <span aria-hidden="true">{str(f.icon)} </span>}{item.title || 'Zonder titel'}</h1>
       </div>
-      {(sub || labels.length > 0) && (
-        <div className="r-info">
-          {sub && <p className="r-sub">{sub}</p>}
-          {labels.length > 0 && <ul className="r-tags" aria-label="Labels">{labels.map((t) => <li key={t}>{t}</li>)}</ul>}
-        </div>
-      )}
-      <StarPicker item={item} />
-      {times > 0 && (
-        <p className="r-sub rc-made">
-          Gemaakt{times > 1 ? ` (${times}×)` : ''}{str(f.lastMade) ? `, laatst op ${formatDate(str(f.lastMade))}` : ''}
-          <button type="button" className="icon-btn" aria-label="Terugzetten naar niet gemaakt" onClick={unmark}><Undo2 size={18} /></button>
-        </p>
-      )}
-      <div className="r-actions">
-        <button type="button" className="btn" onClick={markMade}>
-          {times > 0 ? <><Plus size={18} aria-hidden="true" /> Weer gemaakt</> : <><Check size={18} aria-hidden="true" /> Ik heb dit gemaakt</>}
+      <div className="rc-meta">
+        <button type="button" className="rc-rate" onClick={() => setRating(true)}
+          aria-label={stars(item) ? `Waardering ${String(stars(item)).replace('.', ',')} van 5, wijzigen` : 'Waardering geven'}>
+          <StarsView value={stars(item)} size={16} empty />
         </button>
+        {str(f.prepTime) && <span className="rc-meta-item"><Timer size={16} aria-hidden="true" /> {str(f.prepTime)}</span>}
+        {base === null && str(f.servings) && <span className="rc-meta-item">voor {str(f.servings)}</span>}
         {url && (
-          <a className="btn" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Bron ${url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}`}>
-            <Globe size={18} aria-hidden="true" /> Bron <ExternalLink size={14} aria-hidden="true" />
+          <a className="icon-btn rc-source" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Bron openen (${url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]})`}>
+            <ExternalLink size={18} aria-hidden="true" />
           </a>
         )}
       </div>
@@ -544,6 +524,9 @@ export function RecipeDetail({ item }: { item: Item }) {
 
       <button type="button" className="btn btn-ghost btn-danger-text" onClick={() => void remove()}><Trash2 size={18} /> Recept verwijderen</button>
 
+      <Sheet open={rating} onClose={() => setRating(false)} title="Waardering">
+        <StarPicker item={item} />
+      </Sheet>
       <RecipeSheet item={item} open={editing} onClose={() => setEditing(false)} />
     </div>
   );

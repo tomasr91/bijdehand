@@ -681,7 +681,7 @@ test('boeken: tegel en lijst met filter', async ({ page }) => {
   await noHorizontalScroll(page);
 });
 
-test('recepten: invullen via het template, porties omrekenen, afvinken, timer, gemaakt', async ({ page }) => {
+test('recepten: invullen via het template, porties omrekenen, afvinken, timer, waardering', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await loadSamples(page);
@@ -724,10 +724,16 @@ test('recepten: invullen via het template, porties omrekenen, afvinken, timer, g
   await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeChecked();
   await page.getByRole('tab', { name: /Bereiding/ }).click();
   await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
-  await page.getByRole('button', { name: '4 sterren' }).click();
-  await expect(page.getByText('4 / 5')).toBeVisible();
-  await page.getByRole('button', { name: 'Ik heb dit gemaakt' }).click();
-  await expect(page.getByText(/^Gemaakt, laatst op/)).toBeVisible();
+  // Kop: kleine sterren, tijd en bronknop; geen labels of 'gemaakt' meer.
+  await expect(page.getByRole('link', { name: /Bron openen \(example\.org\)/ })).toBeVisible();
+  await expect(page.getByText('30 min')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Labels' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /gemaakt/i })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Waardering geven' }).click();
+  await page.getByRole('dialog', { name: 'Waardering' }).getByRole('button', { name: '4 sterren' }).click();
+  await expect(page.getByRole('dialog', { name: 'Waardering' }).getByText('4 / 5')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Waardering 4 van 5, wijzigen' })).toBeVisible();
   await noHorizontalScroll(page);
   await touchTargetsOk(page);
   // Lijst: label-filter en zoeken op ingrediënt; blijft na herladen.
