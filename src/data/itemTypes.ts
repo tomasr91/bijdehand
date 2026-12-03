@@ -2,8 +2,9 @@
 // Ongebruikte soorten zijn verwijderd (D25); oude items daarvan gaan bij de migratie naar de Inbox (migrate.ts).
 // Een nieuwe soort toevoegen = hier een definitie toevoegen + TypeKey in model.ts + docs.
 import type { FieldValue, Item, TypeKey } from './model';
+import { ALL_TAGS } from './recipe';
 
-export type FieldKind = 'text' | 'textarea' | 'number' | 'money' | 'date' | 'select' | 'rating' | 'boolean' | 'list' | 'url' | 'score';
+export type FieldKind = 'text' | 'textarea' | 'number' | 'money' | 'date' | 'select' | 'rating' | 'boolean' | 'list' | 'url' | 'score' | 'stars';
 
 export interface Option {
   value: string;
@@ -37,11 +38,11 @@ export function shownFields(fields: FieldDef[]): FieldDef[] {
 export type GroupKey = 'inspiratie' | 'praktisch';
 
 export const GROUPS: { key: GroupKey; label: string; description: string }[] = [
-  { key: 'inspiratie', label: 'Inspiratie', description: 'Waar ik wil eten, naartoe wil, wat ik wil lezen en luisteren' },
+  { key: 'inspiratie', label: 'Inspiratie', description: 'Waar ik wil eten, naartoe wil, wat ik wil koken, lezen en luisteren' },
   { key: 'praktisch', label: 'Praktisch', description: 'Lijsten, congressen en kledingmaten' },
 ];
 
-export type IconName = 'UtensilsCrossed' | 'Tent' | 'Wine' | 'Presentation' | 'Shirt' | 'BookOpen' | 'Disc3' | 'Backpack';
+export type IconName = 'UtensilsCrossed' | 'Tent' | 'Wine' | 'Presentation' | 'Shirt' | 'BookOpen' | 'Disc3' | 'ChefHat' | 'Backpack';
 
 export interface TypeDef {
   key: TypeKey;
@@ -284,6 +285,27 @@ export const TYPES: TypeDef[] = [
     hosts: ['open.spotify.com/album', 'music.apple.com', 'bandcamp.com', 'discogs.com'],
   },
 
+
+  {
+    // Recepten (D34): overgenomen uit Receptenkist. Eigen scherm (Recipes.tsx). Ingrediënten en stappen: één regel per stuk.
+    key: 'recipe', label: 'Recept', plural: 'Recepten', group: 'inspiratie', icon: 'ChefHat',
+    titleLabel: 'Titel', titlePlaceholder: 'Bijv. Boerenkoolstamppot',
+    fields: [
+      { key: 'icon', label: 'Icoon', kind: 'text', primary: true, placeholder: '🍝' },
+      { key: 'prepTime', label: 'Bereidingstijd', kind: 'text', primary: true, placeholder: 'Bijv. 20 min' },
+      { key: 'servings', label: 'Aantal porties', kind: 'text', primary: true, placeholder: 'Bijv. 4' },
+      { key: 'url', label: 'Bron', kind: 'url', primary: true, placeholder: 'https://…' },
+      { key: 'traits', label: 'Labels', kind: 'list', primary: true, suggestions: ALL_TAGS },
+      { key: 'ingredients', label: 'Ingrediënten', kind: 'list', primary: true, hint: 'Eén per regel: hoeveelheid, eenheid, naam, bijv. 200 g bloem' },
+      { key: 'steps', label: 'Bereidingswijze', kind: 'list', primary: true, hint: 'Eén stap per regel' },
+      { key: 'stars', label: 'Waardering', kind: 'stars', primary: true, hint: '0,5 tot 5 sterren' },
+      { key: 'timesMade', label: 'Keer gemaakt', kind: 'number', hidden: true },
+      { key: 'lastMade', label: 'Laatst gemaakt', kind: 'date', hidden: true },
+    ],
+    filterKey: 'traits',
+    keywords: ['recept', 'recepten', 'ingrediënten', 'ingredienten', 'bereidingswijze', 'koken', 'bakken', 'ovenschotel', 'stamppot', 'soep', 'pasta'],
+    hosts: ['ah.nl/allerhande', 'picnic.app/nl/recepten', 'leukerecepten.nl', '24kitchen.nl', 'eefkooktzo.nl', 'cooking.nytimes.com', 'jamieoliver.com', 'smulweb.nl', 'jumbo.com/recepten', 'hellofresh.'],
+  },
 
   {
     key: 'packing', label: 'Paklijst', plural: 'Paklijsten', group: 'praktisch', icon: 'Backpack',

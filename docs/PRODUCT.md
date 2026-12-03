@@ -41,7 +41,8 @@ terug als de eigenaar hem wil. Velden staan in `DATA_MODEL.md`.
 | 5 | Kleding | Praktisch | Per merk welke stukken en maten je hebt (*Trui **M***); zoeken op merk of stuk; weergave *Per merk* of *Per stuk*; tik = klein venster om te wijzigen; lijst plakken (één merk per regel); geen detailscherm (D28) |
 | 6 | Boeken | Inspiratie | Schrijver, status (wil ik lezen / aan het lezen / gelezen); filter Nog niet · Gelezen (D33) |
 | 7 | Albums | Inspiratie | Artiest, status (ontdekken / beluisteren / opnieuw / geluisterd) |
-| 8 | Paklijst | Praktisch | Vakantiepaklijst als checklist: hele lijst plakken, afvinken, alles uitvinken |
+| 8 | Recepten | Inspiratie | De Receptenkist in Bijdehand (D34): zoeken (ook op ingrediënt), filter op labels, sorteren; koken met porties omrekenen, ingrediënten en stappen afvinken, timer bij een stap met een tijd, scherm blijft aan, boodschappenlijst kopiëren, sterren (halve), *Ik heb dit gemaakt*; bewerken in een venster of via het JSON-template van Claude. Een link of recepttekst in de Inbox zet de Claude-taak om. De opmaak volgt later |
+| 9 | Paklijst | Praktisch | Vakantiepaklijst als checklist: hele lijst plakken, afvinken, alles uitvinken |
 
 De groepering (Inspiratie, Praktisch) en de soorten staan in één register
 (`src/data/itemTypes.ts`). Daardoor is uitbreiden mogelijk zonder het gegevensmodel te wijzigen.

@@ -8,6 +8,7 @@ import * as repo from '../data/repo';
 import { dayOf, formatDate, formatDateTime } from '../data/util';
 import { useData, useToast } from '../ui/context';
 import { PlaceBody } from './PlaceDetail';
+import { RecipeDetail } from './Recipes';
 import { tracked, useDraft } from '../ui/draft';
 import { afterSheetsClosed, goBack } from '../ui/router';
 
@@ -205,5 +206,6 @@ export function ItemDetail({ id }: { id: string }) {
     );
   }
   // key: bij wisselen van item verse invoervelden.
+  if (item.type === 'recipe') return <RecipeDetail key={item.id} item={item} />;
   return <ItemEditor key={item.id} item={item} />;
 }

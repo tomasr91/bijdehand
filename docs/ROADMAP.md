@@ -1,6 +1,6 @@
 # ROADMAP — Bijdehand
 
-Laatst bijgewerkt: 2026-10-24 · **Huidige fase: 1 (werkende basis) — gebouwd en geautomatiseerd getest;
+Laatst bijgewerkt: 2026-12-03 · **Huidige fase: 1 (werkende basis) — gebouwd en geautomatiseerd getest;
 handmatige controle op het eigen Android-toestel staat nog open.**
 
 ## Volgende stap
@@ -12,6 +12,9 @@ handmatige controle op het eigen Android-toestel staat nog open.**
 3. **Handmatige toestelcontrole** uitvoeren (checklist hieronder), inclusief het echte deelmenu.
 4. Daarna fase 2 verder met de **Google Keep-import**. Daarvoor is een echte Takeout-export van de
    eigenaar nodig.
+
+**Recepten (D34):** functioneel gebouwd. Volgende: opmaak van het receptenscherm (eigenaar geeft aan wat hij wil), en daarna
+besluiten of de oude Receptenkist weg kan.
 
 ## Fasen
 
@@ -33,7 +36,7 @@ voorbeeldgegevens; installeerbaar en offline; ontvangst via het deelmenu (code).
 **Afgerond als** de eigenaar op de eigen Android-telefoon:
 
 - [x] snel een nieuw item kan toevoegen — *e2e getest*
-- [x] de soorten overzichtelijk kan beheren — *e2e getest* (sinds D33: restaurants, uitjes, dates, congressen, kleding, boeken, albums, paklijst)
+- [x] de soorten overzichtelijk kan beheren — *e2e getest* (sinds D34: restaurants, uitjes, dates, congressen, kleding, boeken, albums, recepten, paklijst)
 - [x] een item eenvoudig kan terugvinden — *e2e getest*
 - [x] een checklist kan afvinken — *e2e getest*
 - [x] een bestaand item kan wijzigen — *e2e getest*

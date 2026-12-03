@@ -3,6 +3,7 @@
 import { db } from './db';
 import { TYPE_MAP, isTypeKey } from './itemTypes';
 import type { FieldValue, Item, TypeKey } from './model';
+import { validStars } from './recipe';
 import { addSource, buildItem, entry, linkRecords, mergeChecklist, updateItem } from './repo';
 import { fold, nowIso } from './util';
 
@@ -69,6 +70,10 @@ export function checkFields(type: TypeKey, raw: unknown): { fields: Record<strin
       case 'rating':
         if (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5) fields[k] = v;
         else problems.push(`${f.label}: moet 1 t/m 5 zijn`);
+        break;
+      case 'stars':
+        if (validStars(v)) fields[k] = v;
+        else problems.push(`${f.label}: moet 0,5 t/m 5 zijn, in halve sterren`);
         break;
       case 'score':
         if (typeof v === 'number' && v >= 1 && v <= 10) fields[k] = Math.round(v * 10) / 10;

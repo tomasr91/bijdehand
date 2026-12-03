@@ -34,6 +34,7 @@ export function sampleSpecs(): S[] {
     { type: 'album', title: 'In Rainbows', fields: { artist: 'Radiohead', status: 'ontdekken' } },
     { type: 'album', title: 'Kind of Blue', fields: { artist: 'Miles Davis', status: 'geluisterd', rating: 5 } },
     { type: 'album', title: 'Hounds of Love', fields: { artist: 'Kate Bush', status: 'luisteren' } },
+    { type: 'recipe', title: 'Tomatensoep van de oven', fields: { icon: '🍅', servings: '4', prepTime: '45 min', traits: ['soep', 'vega', 'makkelijk'], ingredients: ['1 kg tomaten', '2 uien', '1 l groentebouillon'], steps: ['Rooster de tomaten en uien 30 minuten op 200 graden.', 'Pureer met de bouillon.'], stars: 4 } },
     { type: 'packing', title: 'Vakantie', list: [['Telefoonoplader', true], 'Tandenborstel', 'Medicijnen', 'Paspoorten', 'Zonnebrand', 'Regenjas', 'Leesboek'] },
     { type: null, title: 'Restaurant met dat terras aan de Vecht', body: 'Naam vergeten, staat bij de brug in Maarssen' },
     { type: null, title: 'Boodschappen', list: ['Havermout', 'Bananen', 'Koffiebonen'] },

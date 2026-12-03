@@ -1,5 +1,5 @@
 import {
-  Backpack, BookOpen, ChevronLeft, Disc3, Inbox, Link2, Presentation, Shirt, Star, Tent, UtensilsCrossed, Wine, X,
+  Backpack, BookOpen, ChefHat, ChevronLeft, Disc3, Inbox, Link2, Presentation, Shirt, Star, Tent, UtensilsCrossed, Wine, X,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
@@ -7,7 +7,7 @@ import { typeDef, type IconName } from '../data/itemTypes';
 import type { TypeKey } from '../data/model';
 import { goBack, useBackToClose } from '../ui/router';
 
-const ICONS: Record<IconName, LucideIcon> = { UtensilsCrossed, Tent, Wine, Presentation, Shirt, BookOpen, Disc3, Backpack };
+const ICONS: Record<IconName, LucideIcon> = { UtensilsCrossed, Tent, Wine, Presentation, Shirt, BookOpen, Disc3, ChefHat, Backpack };
 
 export function TypeIcon({ type, size = 20, source = false }: { type: TypeKey | null; size?: number; source?: boolean }) {
   const def = typeDef(type);
@@ -38,7 +38,7 @@ export function TopBar({ title, back, actions, sub }: { title: ReactNode; back?:
 }
 
 /** Lijntekeningen voor de merkkop (eigen, eenvoudig). */
-export type BrandArtName = 'home' | 'restaurant' | 'activity' | 'date' | 'conference' | 'clothing' | 'book' | 'album' | 'packing' | 'inbox';
+export type BrandArtName = 'home' | 'restaurant' | 'activity' | 'date' | 'conference' | 'clothing' | 'book' | 'album' | 'recipe' | 'packing' | 'inbox';
 
 function BrandArt({ art }: { art: BrandArtName }) {
   return (
@@ -101,6 +101,13 @@ function BrandArt({ art }: { art: BrandArtName }) {
           <path d="M22 16h32c0 22-6 34-16 34S22 38 22 16zM38 50v36M26 86h24" />
           <path d="M66 16h32c0 22-6 34-16 34S66 38 66 16zM82 50v36M70 86h24" />
           <path d="M54 12l12 8" />
+        </>
+      ) : art === 'recipe' ? (
+        <>
+          {/* Pan met stoom */}
+          <path d="M14 56h76v10c0 14-10 24-24 24H38c-14 0-24-10-24-24z" />
+          <path d="M90 60h22" />
+          <path d="M36 44c-4-6 4-10 0-16M52 44c-4-6 4-10 0-16M68 44c-4-6 4-10 0-16" />
         </>
       ) : art === 'home' ? (
         <>

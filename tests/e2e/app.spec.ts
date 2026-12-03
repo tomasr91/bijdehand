@@ -46,7 +46,7 @@ test('hoofdschermen: geen horizontaal scrollen, ruime aanraakvlakken, geen foute
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await loadSamples(page);
-  for (const path of ['/verzamelingen', '/verzameling/restaurant', '/verzameling/album', '/verzameling/packing', '/inbox', '/zoeken?q=gent', '/instellingen', '/prullenbak']) {
+  for (const path of ['/verzamelingen', '/verzameling/restaurant', '/verzameling/album', '/verzameling/recipe', '/verzameling/packing', '/inbox', '/zoeken?q=gent', '/instellingen', '/prullenbak']) {
     await page.goto(`/#${path}`);
     await page.waitForTimeout(150);
     await noHorizontalScroll(page);
@@ -203,7 +203,7 @@ test('back-up exporteren en in een lege app terugzetten', async ({ page, browser
   await download.saveAs(file);
   const json = JSON.parse(readFileSync(file, 'utf8'));
   expect(json.format).toBe('bijdehand-backup');
-  expect(json.data.items).toHaveLength(17);
+  expect(json.data.items).toHaveLength(18);
   await expect(page.getByText('Laatste back-up: nog nooit')).toHaveCount(0);
 
   // Schone browser = leeg apparaat.
@@ -212,9 +212,9 @@ test('back-up exporteren en in een lege app terugzetten', async ({ page, browser
   await fresh.goto('/#/instellingen');
   await fresh.getByLabel('Back-upbestand kiezen').setInputFiles(file);
   const dlg = fresh.getByRole('dialog', { name: 'Back-up terugzetten' });
-  await expect(dlg.getByText('17 nieuwe items')).toBeVisible();
+  await expect(dlg.getByText('18 nieuwe items')).toBeVisible();
   await dlg.getByRole('button', { name: 'Samenvoegen' }).last().click();
-  await expect(fresh.getByText(/Samengevoegd: 17 nieuw/)).toBeVisible();
+  await expect(fresh.getByText(/Samengevoegd: 18 nieuw/)).toBeVisible();
   await fresh.goto('/#/verzameling/restaurant');
   await expect(fresh.getByRole('button', { name: /Trattoria Da Marco/ })).toBeVisible();
   await fresh.goto('/#/zoeken?q=Graslei');
@@ -668,4 +668,57 @@ test('boeken: tegel en lijst met filter', async ({ page }) => {
   await page.getByRole('radio', { name: /Gelezen/ }).click();
   await expect(page.getByRole('button', { name: /De ontdekking van de hemel/ })).toHaveCount(0);
   await noHorizontalScroll(page);
+});
+
+test('recepten: invullen via het template, porties omrekenen, afvinken, timer, gemaakt', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await loadSamples(page);
+  await page.goto('/#/verzamelingen');
+  await page.getByRole('button', { name: /^Recepten/ }).click();
+  await expect(page.getByRole('heading', { name: 'Recepten' })).toBeVisible();
+  await expect(addBtn(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Recept toevoegen' }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Nieuw recept' });
+  await sheet.getByText('Invullen vanuit het template').click();
+  await sheet.getByLabel('Template (JSON)').fill(JSON.stringify({
+    title: 'Romige linzensoep', icon: '🥣', url: 'https://example.org/linzensoep', servings: '2', prepTime: '30 min', tags: ['soep', 'vega'],
+    ingredients: [{ amount: '200', unit: 'g', name: 'rode linzen' }, { amount: '1', unit: 'stuks', name: 'ui' }, { amount: '', unit: '', name: 'peper en zout' }],
+    steps: ['Snijd de ui fijn.', 'Kook de linzen 15 minuten.'],
+  }));
+  await sheet.getByRole('button', { name: 'Vul formulier in' }).click();
+  await expect(sheet.getByLabel('Titel')).toHaveValue('Romige linzensoep');
+  await expect(sheet.getByLabel('Ingrediënten')).toHaveValue('200 g rode linzen\n1 ui\npeper en zout');
+  await sheet.getByRole('button', { name: 'Bewaren' }).click();
+  await settle(page);
+  // Detail: porties omrekenen.
+  await expect(page.getByRole('heading', { name: /Romige linzensoep/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Meer porties' }).click();
+  await page.getByRole('button', { name: 'Meer porties' }).click();
+  await expect(page.getByRole('button', { name: '400 g rode linzen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '2 ui' })).toBeVisible();
+  await page.getByRole('button', { name: '400 g rode linzen' }).click();
+  await expect(page.getByRole('button', { name: '400 g rode linzen' })).toHaveAttribute('aria-pressed', 'true');
+  // Timer alleen bij een stap met een tijd.
+  await expect(page.getByRole('button', { name: /^Timer/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Timer 15:00' }).click();
+  await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
+  await page.getByRole('button', { name: '4 sterren' }).click();
+  await expect(page.getByText('4 / 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Ik heb dit gemaakt' }).click();
+  await expect(page.getByText(/^Gemaakt, laatst op/)).toBeVisible();
+  await noHorizontalScroll(page);
+  await touchTargetsOk(page);
+  // Lijst: label-filter en zoeken op ingrediënt; blijft na herladen.
+  await page.reload();
+  await page.goto('/#/verzameling/recipe');
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toContainText('30 min · soep, vega');
+  await page.getByLabel('Zoeken in recepten').fill('linzen');
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toBeVisible();
+  await page.getByLabel('Zoeken in recepten').fill('');
+  await page.getByRole('group', { name: 'Filter op label' }).getByRole('button', { name: 'vega' }).click();
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toBeVisible();
+  await noHorizontalScroll(page);
+  await touchTargetsOk(page);
+  expect(errors).toEqual([]);
 });

@@ -173,6 +173,13 @@ bevat geen geheimen.
   (vervangen door de sync, D14), voorbeeldgegevens in Instellingen, de proefversie als artifact (`build:artifact`, `seed.ts`,
   `VITE_PREVIEW`). Testgegevens staan nu in `src/data/testdata.ts` en worden in e2e als back-up teruggezet. Lege soorten
   staan niet meer op het hoofdscherm en bij *Soort kiezen* ingeklapt onder *Andere soorten*; (sinds D25 zijn de ongebruikte soorten helemaal weg). E2e draait volledig op 360 px, op 412 px en desktop alleen lay-out en kaart.
+- **D34 — 2026-12-03 — Receptenkist in Bijdehand.** Nieuwe soort `recipe` met eigen scherm (`src/screens/Recipes.tsx`) en
+  module `src/data/recipe.ts` (ingrediëntregels uitlezen, porties omrekenen, tijd in een stap vinden, het Receptenkist-template omzetten).
+  Ingrediënten en stappen zijn lijstvelden met één tekstregel per stuk; daardoor geen schemawijziging en blijven back-up, sync en
+  voorstellen gelijk. Nieuwe veldsoort `stars` (halve sterren). Het JSON-template uit Receptenkist is de vaste vorm: in het
+  bewerkvenster te plakken, en de Claude-taak vult recepten uit de Inbox volgens dezelfde velden (INDELEN.md). De bestaande recepten
+  zijn met `scripts/receptenkist-import.ts` omgezet naar een voorstellenbestand in de privé repo (de recepten zelf staan niet in deze
+  openbare repo). Functionaliteit eerst; de opmaak (lettertypen, kleuren van Receptenkist) volgt later.
 - **D33 — 2026-10-29 — Boeken.** Eenvoudige soort `book` (schrijver, status), zelfde scherm als albums. Voorstelbestanden met
   een soort die de app nog niet kent, blijven voortaan in de repo staan (zoals bij een onbekend veld) tot de app is bijgewerkt.
 - **D32 — 2026-10-28 — Installeerbare PWA en geen oude versies meer.** Vite zet bij elke build een unieke id in `dist/sw.js`

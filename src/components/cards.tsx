@@ -22,6 +22,7 @@ export function summary(item: Item): string[] {
       return [a ? formatDate(a) : '', s('city')];
     }
     case 'clothing': return [Array.isArray(f.sizes) ? (f.sizes as string[]).join(' · ') : ''];
+    case 'recipe': return [[s('prepTime'), Array.isArray(f.traits) ? (f.traits as string[]).slice(0, 3).join(', ') : ''].filter(Boolean).join(' · ')];
     case 'book': return [s('author'), status];
     case 'album': return [s('artist'), status];
     case 'packing': {

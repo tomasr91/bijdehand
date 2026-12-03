@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fold } from '../data/util';
 import { PasteSheet } from './PasteSheet';
 import { ClothingCollection } from './Clothing';
+import { RecipeCollection } from './Recipes';
 import { ConferenceCollection } from './Conferences';
 import { PlaceCollection } from './Places';
 import { ItemCard } from '../components/cards';
@@ -119,6 +120,7 @@ function sortItems(list: Item[]): Item[] {
 export function Collection({ type }: { type: TypeKey }) {
   if (type === 'conference') return <ConferenceCollection />;
   if (type === 'clothing') return <ClothingCollection />;
+  if (type === 'recipe') return <RecipeCollection />;
   if (TYPE_MAP[type].place) return <PlaceCollection type={type} />;
   if (type === 'packing') return <PackingStart />;
   return <GenericCollection type={type} />;

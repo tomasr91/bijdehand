@@ -53,6 +53,7 @@ herkent nu alleen de restaurantnotatie; bij andere soorten wordt daar elke regel
 | Congres | `Congres: Naam` of gewoon de naam | `PyData Amsterdam` | alleen startDate (JJJJ-MM-DD), city (of Online), website; verder niets invullen |
 | Kleding | `Merk stuk maat, stuk maat` | `Cast Iron polo M, blouse S/M` | titel = merk; `sizes` = lijst "stuk maat" in kleine letters, maat in hoofdletters (`trui M`, `broek 32/34`) |
 | Boek | `Boek: Titel - Schrijver` | `Boek: The Way of Kings - Brandon Sanderson` | author, status (`lezen` / `bezig` / `gelezen`; standaard `lezen`) |
+| Recept | een link naar een recept, of `Recept:` + de tekst | `https://www.ah.nl/allerhande/recept/…` | zie **Recepten** hieronder: icon, prepTime, servings, url, traits, ingredients, steps |
 | Paklijst | `Paklijst Naam:` + één punt per regel | `Paklijst skiën:` / `- skibril` | checklist (één punt per regel). Er is **één** paklijst: bestaat die al, dan `aanvullen` met `itemId` en `checklist` (dubbele punten slaat de app over) en de Inbox-notitie met `verwijderen` naar de prullenbak |
 
 **Uitjes en dates (D26):** alles wat de eigenaar met de kinderen kan doen (speeltuin, dierentuin, pretpark, museum, wandeling, bos) is een
@@ -68,7 +69,21 @@ zonder prijzen), `openStatus`, `checkedAt`. Zonder vaste plek (een date thuis): 
 
 **Kleding (D28):** één item per merk. Bestaat het merk al (zie `bekend` / de lijst), dan `aanvullen` met `zoek: { titel: "<merk>" }` en de nieuwe regels in `velden.sizes` (lijsten worden samengevoegd). Verandert de maat van een stuk dat er al staat, haal dan de oude regel weg met `weghalen: { sizes: ["trui S"] }`. Niets opzoeken: alleen wat in de notitie staat.
 
-Er zijn alleen deze acht soorten (D25–D28, D33). Past iets nergens bij (bijv. een boek of cadeau-idee), dan `laten`: het blijft in de
+**Recepten (D34):** een link naar een receptensite (Allerhande, Picnic, 24Kitchen, een foodblog, NYT Cooking…), een geplakt recept, of een
+item met wens *Recept*. Haal het recept op (WebFetch) en vul het **Receptenkist-template** in, als `velden`:
+
+- `titel`: de naam van het gerecht, in het Nederlands als de bron Nederlands is; een Engelse titel mag blijven.
+- `icon`: één passende emoji (🍝, 🍲, 🥗…). `prepTime`: totale tijd zoals "30 min" of "1 uur 15 min". `servings`: aantal porties als getal ("4").
+- `url`: de link van het recept. `traits`: 2–5 labels in kleine letters, bij voorkeur uit de vaste groepen: *Soort* vlees, vis, vega, vegan,
+  gevogelte · *Gerecht* pasta, rijst, soep, salade, ovengerecht, saus, toetje, avg · *Keuken* italiaans, mexicaans, aziatisch, frans, grieks,
+  indiaas, marokkaans · *Eigenschap* kindvriendelijk, makkelijk, gezond, comfort food, eenpansgerecht, mealprep, dag van tevoren te maken.
+- `ingredients`: lijst, één regel per ingrediënt als `hoeveelheid eenheid naam`: "200 g bloem", "1 ui", "2 tenen knoflook", "1/2 tl komijn",
+  "peper en zout". Metrisch (g, kg, ml, l), lepels als el/tl, breuken als 1/2 of 1 1/2; geen "stuks". Vertaal Engelse recepten naar het Nederlands
+  en reken cups, oz en °F om.
+- `steps`: lijst, één stap per regel, in eigen woorden en in het Nederlands; zet kooktijden erin als "10 minuten" (de app maakt daar een timer van).
+- Niet invullen: `stars`, `timesMade`, `lastMade` (die zijn van de eigenaar). Lukt ophalen niet (betaalmuur, geen recept op de pagina): `laten` met die reden.
+
+Er zijn alleen deze negen soorten (D25–D28, D33, D34). Past iets nergens bij (bijv. een cadeau-idee), dan `laten`: het blijft in de
 Inbox. Stel nooit een soort voor die er niet is; de app weigert dat voorstel.
 
 **[Aanname] — nog te bepalen door de eigenaar:**
