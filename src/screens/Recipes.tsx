@@ -407,12 +407,6 @@ export function RecipeDetail({ item }: { item: Item }) {
   const lefts = Object.values(timers).filter((t) => t.endsAt !== null).map(leftOf);
   const nextTimer = lefts.length ? Math.min(...lefts) : null;
 
-  const remove = async () => {
-    await repo.deleteItem(item.id);
-    goBack(COLLECTION);
-    toast('Naar prullenbak verplaatst', { action: { label: 'Ongedaan maken', run: () => void repo.restoreItem(item.id) } });
-  };
-
   return (
     <div className="screen">
       <TopBar back={COLLECTION} title="Recept" actions={<button type="button" className="icon-btn" aria-label="Recept bewerken" onClick={() => setEditing(true)}><Pencil size={20} /></button>} />
@@ -514,15 +508,12 @@ export function RecipeDetail({ item }: { item: Item }) {
             </ol>
           </div>
         )}
+        <Section title="Mijn notities">
+          <AutoText value={body} onChange={(e) => setBody(e.target.value)} onBlur={flushBody} placeholder="Wat pas je aan, wat viel op?" aria-label="Mijn notities" minRows={2} />
+        </Section>
       </div>
       )}
       </div>
-
-      <Section title="Mijn notities">
-        <AutoText value={body} onChange={(e) => setBody(e.target.value)} onBlur={flushBody} placeholder="Wat pas je aan, wat viel op?" aria-label="Mijn notities" minRows={2} />
-      </Section>
-
-      <button type="button" className="btn btn-ghost btn-danger-text" onClick={() => void remove()}><Trash2 size={18} /> Recept verwijderen</button>
 
       <Sheet open={rating} onClose={() => setRating(false)} title="Waardering">
         <StarPicker item={item} />

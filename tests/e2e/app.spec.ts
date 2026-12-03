@@ -718,10 +718,13 @@ test('recepten: invullen via het template, porties omrekenen, afvinken, timer, w
   await expect(page.getByRole('button', { name: /^Timer/ })).toHaveCount(1);
   await page.getByRole('button', { name: 'Timer 15:00' }).click();
   await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
+  await expect(page.getByLabel('Mijn notities')).toBeVisible();
   // Terug naar Ingrediënten: de lopende timer staat in het tabblad, het vinkje is er nog.
   await swipe(page, 150);
   await expect(page.getByRole('tab', { name: /Bereiding 1[45]:/ })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeChecked();
+  await expect(page.getByLabel('Mijn notities')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Recept verwijderen' })).toHaveCount(0);
   await page.getByRole('tab', { name: /Bereiding/ }).click();
   await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
   // Kop: kleine sterren, tijd en bronknop; geen labels of 'gemaakt' meer.
