@@ -1,5 +1,5 @@
 // Recepten (D34): de Receptenkist als onderdeel van Bijdehand. Functionaliteit eerst; de opmaak volgt later.
-// Lijst (zoeken, labels, sorteren) · detail om mee te koken (porties omrekenen, afvinken, stap-timers, scherm blijft aan)
+// Lijst (zoeken op naam, label of ingrediënt; A–Z) · detail om mee te koken (porties omrekenen, afvinken, stap-timers, scherm blijft aan)
 // · bewerken in een venster (ook via het JSON-template dat Claude in de chat teruggeeft).
 import { Check, ClipboardCopy, ExternalLink, Globe, Minus, Pause, Pencil, Play, Plus, RotateCcw, Search as SearchIcon, Star, StarHalf, Timer, Trash2, Undo2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -21,10 +21,6 @@ const made = (i: Item) => (typeof i.fields.timesMade === 'number' ? i.fields.tim
 const today = () => localDate(new Date());
 const COLLECTION = '/verzameling/recipe';
 
-type Sort = 'az' | 'nieuw' | 'sterren' | 'gemaakt';
-const SORTS: { value: Sort; label: string }[] = [
-  { value: 'az', label: 'A–Z' }, { value: 'nieuw', label: 'Nieuwste' }, { value: 'sterren', label: 'Sterren' }, { value: 'gemaakt', label: 'Gemaakt' },
-];
 
 /** Titel zonder emoji of leestekens vooraan, voor A–Z. */
 const sortTitle = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -46,38 +42,16 @@ function StarsView({ value }: { value: number }) {
 export function RecipeCollection() {
   const { liveItems } = useData();
   const [q, setQ] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
-  const [sort, setSort] = useState<Sort>('az');
   const [creating, setCreating] = useState(false);
-  const [allLabels, setAllLabels] = useState(false);
   const all = useMemo(() => liveItems.filter((i) => i.type === 'recipe'), [liveItems]);
-  // Labels op aantal (meest gebruikt eerst), hoofdletterongevoelig samengevoegd.
-  const labels = useMemo(() => {
-    const m = new Map<string, { label: string; n: number }>();
-    for (const i of all) for (const t of list(i.fields.traits)) {
-      const k = fold(t);
-      const e = m.get(k) ?? { label: t, n: 0 };
-      e.n++;
-      m.set(k, e);
-    }
-    return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'nl'));
-  }, [all]);
   const words = fold(q).split(/\s+/).filter(Boolean);
   const shown = all
-    .filter((i) => tags.every((t) => list(i.fields.traits).some((x) => fold(x) === fold(t))))
     .filter((i) => {
       if (!words.length) return true;
       const hay = fold([i.title, ...list(i.fields.traits), ...list(i.fields.ingredients)].join(' '));
       return words.every((w) => hay.includes(w));
     })
-    .sort((a, b) => {
-      const az = sortTitle(a.title).localeCompare(sortTitle(b.title), 'nl');
-      if (sort === 'nieuw') return b.createdAt.localeCompare(a.createdAt) || az;
-      if (sort === 'sterren') return stars(b) - stars(a) || az;
-      if (sort === 'gemaakt') return str(b.fields.lastMade).localeCompare(str(a.fields.lastMade)) || az;
-      return az;
-    });
-  const toggleTag = (t: string) => setTags((cur) => (cur.some((x) => fold(x) === fold(t)) ? cur.filter((x) => fold(x) !== fold(t)) : [...cur, t]));
+    .sort((a, b) => sortTitle(a.title).localeCompare(sortTitle(b.title), 'nl'));
 
   return (
     <div className="screen">
@@ -93,21 +67,9 @@ export function RecipeCollection() {
           <div className="stack">
             <form className="search-box" role="search" onSubmit={(e) => e.preventDefault()}>
               <SearchIcon size={20} aria-hidden="true" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Zoek recept of ingrediënt" aria-label="Zoeken in recepten" enterKeyHint="search" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Zoek op recept, ingrediënt of label" aria-label="Zoeken in recepten" enterKeyHint="search" />
               {q && <button type="button" className="icon-btn subtle" aria-label="Wissen" onClick={() => setQ('')}><X size={18} /></button>}
             </form>
-            <div className="chips rc-labels" role="group" aria-label="Filter op label">
-              <select className="chip rc-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sorteren">
-                {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-              {(allLabels ? labels : labels.slice(0, 8)).map((l) => {
-                const on = tags.some((t) => fold(t) === fold(l.label));
-                return <button key={l.label} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleTag(l.label)}>{l.label}</button>;
-              })}
-              {labels.length > 8 && (
-                <button type="button" className="chip chip-add" aria-expanded={allLabels} onClick={() => setAllLabels(!allLabels)}>{allLabels ? 'Minder' : `+${labels.length - 8}`}</button>
-              )}
-            </div>
           </div>
         )}
       </BrandPanel>
@@ -119,7 +81,7 @@ export function RecipeCollection() {
           action={<button type="button" className="btn btn-primary" onClick={() => setCreating(true)}><Plus size={18} /> Recept toevoegen</button>}
         />
       ) : shown.length === 0 ? (
-        <Empty title="Niets gevonden" action={tags.length > 0 ? <button type="button" className="btn" onClick={() => setTags([])}>Labels wissen</button> : undefined} />
+        <Empty title="Niets gevonden" />
       ) : (
         <div className="r-block">
           {shown.map((i) => (
@@ -129,7 +91,7 @@ export function RecipeCollection() {
                 <span className="r-row-title">{i.title || 'Zonder titel'}</span>
                 <span className="r-row-sub">
                   <StarsView value={stars(i)} />
-                  {[str(i.fields.prepTime), list(i.fields.traits).slice(0, 3).join(', ')].filter(Boolean).join(' · ')}
+                  {str(i.fields.prepTime)}
                 </span>
               </span>
             </button>

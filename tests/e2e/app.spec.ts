@@ -733,12 +733,17 @@ test('recepten: invullen via het template, porties omrekenen, afvinken, timer, g
   // Lijst: label-filter en zoeken op ingrediënt; blijft na herladen.
   await page.reload();
   await page.goto('/#/verzameling/recipe');
-  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toContainText('30 min · soep, vega');
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toContainText('30 min');
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).not.toContainText('vega');
+  await expect(page.getByRole('group', { name: 'Filter op label' })).toHaveCount(0);
+  await expect(page.getByLabel('Sorteren')).toHaveCount(0);
   await page.getByLabel('Zoeken in recepten').fill('linzen');
   await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toBeVisible();
-  await page.getByLabel('Zoeken in recepten').fill('');
-  await page.getByRole('group', { name: 'Filter op label' }).getByRole('button', { name: 'vega' }).click();
+  // Labels zijn niet te zien maar wel te zoeken.
+  await page.getByLabel('Zoeken in recepten').fill('vega');
   await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toBeVisible();
+  await page.getByLabel('Zoeken in recepten').fill('vis');
+  await expect(page.getByRole('button', { name: /Romige linzensoep/ })).toHaveCount(0);
   await noHorizontalScroll(page);
   await touchTargetsOk(page);
   expect(errors).toEqual([]);

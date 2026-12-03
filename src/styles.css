@@ -547,7 +547,6 @@ body.no-scroll .toast-region { bottom: auto; top: calc(env(safe-area-inset-top) 
 .capture-hint { margin-top: 12px; }
 
 /* ---------- Recepten (D34): zelfde bouwstenen als de rest; alleen wat er extra is ---------- */
-.rc-sort { width: auto; min-height: var(--tap); padding: 0 32px 0 14px; font-weight: 600; }
 .rc-icon { width: 32px; flex: none; display: grid; place-items: center; font-size: 24px; color: var(--accent); }
 .rc-row { display: flex; gap: 10px; }
 .rc-grow { flex: 1; min-width: 0; }
