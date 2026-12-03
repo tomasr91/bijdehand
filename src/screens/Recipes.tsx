@@ -436,6 +436,24 @@ export function RecipeDetail({ item }: { item: Item }) {
   const url = /^https?:\/\//i.test(str(f.url)) ? str(f.url) : '';
   const labels = list(f.traits);
 
+  // Twee tabbladen (Ingrediënten | Bereiding), wisselen met tikken of horizontaal vegen.
+  const [tab, setTab] = useState<'ing' | 'prep'>('ing');
+  const [dir, setDir] = useState<'none' | 'left' | 'right'>('none');
+  const go = (t: 'ing' | 'prep') => { if (t !== tab) { setDir(t === 'prep' ? 'right' : 'left'); setTab(t); } };
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const t0 = touch.current;
+    touch.current = null;
+    if (!t0) return;
+    const dx = e.changedTouches[0].clientX - t0.x;
+    const dy = e.changedTouches[0].clientY - t0.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    go(dx < 0 ? 'prep' : 'ing');
+  };
+  const lefts = Object.values(timers).filter((t) => t.endsAt !== null).map(leftOf);
+  const nextTimer = lefts.length ? Math.min(...lefts) : null;
+
   const remove = async () => {
     await repo.deleteItem(item.id);
     goBack(COLLECTION);
@@ -473,18 +491,30 @@ export function RecipeDetail({ item }: { item: Item }) {
         )}
       </div>
 
-      <Section
-        title="Ingrediënten"
-        action={ingredients.length > 0 && <button type="button" className="icon-btn" aria-label="Kopieer boodschappenlijst" onClick={() => void copyList()}><ClipboardCopy size={20} /></button>}
-      >
-        {base !== null && portions !== null && (
+      <div className="segmented rc-tabs" role="tablist" aria-label="Recept">
+        <button type="button" role="tab" id="rc-tab-ing" aria-controls="rc-panel" aria-selected={tab === 'ing'} className={tab === 'ing' ? 'on' : ''} onClick={() => go('ing')}>
+          Ingrediënten
+        </button>
+        <button type="button" role="tab" id="rc-tab-prep" aria-controls="rc-panel" aria-selected={tab === 'prep'} className={tab === 'prep' ? 'on' : ''} onClick={() => go('prep')}>
+          Bereiding{tab === 'ing' && nextTimer !== null && <span className="rc-tab-timer"><Timer size={14} aria-hidden="true" /> {formatDuration(nextTimer)}</span>}
+        </button>
+      </div>
+
+      <div id="rc-panel" role="tabpanel" aria-labelledby={tab === 'ing' ? 'rc-tab-ing' : 'rc-tab-prep'} key={tab} className={`rc-panel from-${dir}`}
+        onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {tab === 'ing' ? (
+      <div className="section">
+        <div className="rc-ing-tools">
+        {base !== null && portions !== null ? (
           <div className="rc-stepper">
             <button type="button" className="icon-btn" aria-label="Minder porties" disabled={portions <= 1} onClick={() => setPortions(Math.max(1, portions - 1))}><Minus size={18} /></button>
             <b aria-live="polite">{portions}</b>
             <button type="button" className="icon-btn" aria-label="Meer porties" onClick={() => setPortions(portions + 1)}><Plus size={18} /></button>
-            <span>{portions === 1 ? 'persoon' : 'personen'}{ratio !== 1 && <span className="hint"> · hoeveelheden aangepast</span>}</span>
+            <span>{portions === 1 ? 'persoon' : 'personen'}{ratio !== 1 && <span className="hint"> · aangepast</span>}</span>
           </div>
-        )}
+        ) : <span />}
+        {ingredients.length > 0 && <button type="button" className="icon-btn" aria-label="Kopieer boodschappenlijst" onClick={() => void copyList()}><ClipboardCopy size={20} /></button>}
+        </div>
         {ingredients.length === 0 ? <p className="hint">Nog geen ingrediënten.</p> : (
           <div className="checklist">
             <ul>
@@ -499,9 +529,9 @@ export function RecipeDetail({ item }: { item: Item }) {
             </ul>
           </div>
         )}
-      </Section>
-
-      <Section title="Bereidingswijze">
+      </div>
+      ) : (
+      <div className="section">
         {steps.length === 0 ? <p className="hint">Nog geen stappen.</p> : (
           <div className="checklist">
             <ol className="rc-steps">
@@ -542,7 +572,9 @@ export function RecipeDetail({ item }: { item: Item }) {
             </ol>
           </div>
         )}
-      </Section>
+      </div>
+      )}
+      </div>
 
       <Section title="Mijn notities">
         <AutoText value={body} onChange={(e) => setBody(e.target.value)} onBlur={flushBody} placeholder="Wat pas je aan, wat viel op?" aria-label="Mijn notities" minRows={2} />

@@ -577,3 +577,12 @@ body.no-scroll .toast-region { bottom: auto; top: calc(env(safe-area-inset-top) 
 .rc-timer { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
 .rc-time { font-variant-numeric: tabular-nums; font-size: 18px; }
 .rc-ready { color: var(--accent); font-size: 18px; }
+.rc-tabs { margin-top: 4px; }
+.rc-tab-timer { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rc-panel { min-height: 40vh; touch-action: pan-y; }
+.rc-panel.from-right { animation: rc-in-right .18s ease-out; }
+.rc-panel.from-left { animation: rc-in-left .18s ease-out; }
+@keyframes rc-in-right { from { opacity: .4; transform: translateX(24px); } }
+@keyframes rc-in-left { from { opacity: .4; transform: translateX(-24px); } }
+.rc-ing-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .rc-panel.from-right, .rc-panel.from-left { animation: none; } }

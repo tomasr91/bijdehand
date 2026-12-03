@@ -26,6 +26,17 @@ async function settle(page: Page) {
   await page.waitForFunction(() => !history.state?.sheet);
 }
 
+/** Horizontaal vegen over het tabpaneel (touch-events, zoals op de telefoon). */
+async function swipe(page: Page, dx: number) {
+  await page.locator('[role="tabpanel"]').evaluate((el, d) => {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + 40;
+    const t = (cx: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(x)], changedTouches: [t(x)] }));
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(x + d)] }));
+  }, dx);
+}
+
 async function noHorizontalScroll(page: Page) {
   const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   expect(sw, 'pagina scrolt horizontaal').toBeLessThanOrEqual(iw);
@@ -699,9 +710,19 @@ test('recepten: invullen via het template, porties omrekenen, afvinken, timer, g
   await expect(page.getByRole('checkbox', { name: '2 ui' })).toBeVisible();
   await page.getByRole('checkbox', { name: '400 g rode linzen' }).click();
   await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeChecked();
+  // Tabbladen: vegen naar links opent Bereiding.
+  await expect(page.getByRole('tab', { name: 'Ingrediënten' })).toHaveAttribute('aria-selected', 'true');
+  await swipe(page, -150);
+  await expect(page.getByRole('tab', { name: 'Bereiding' })).toHaveAttribute('aria-selected', 'true');
   // Timer alleen bij een stap met een tijd.
   await expect(page.getByRole('button', { name: /^Timer/ })).toHaveCount(1);
   await page.getByRole('button', { name: 'Timer 15:00' }).click();
+  await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
+  // Terug naar Ingrediënten: de lopende timer staat in het tabblad, het vinkje is er nog.
+  await swipe(page, 150);
+  await expect(page.getByRole('tab', { name: /Bereiding 1[45]:/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeChecked();
+  await page.getByRole('tab', { name: /Bereiding/ }).click();
   await expect(page.getByRole('button', { name: 'Timer stap 2 pauzeren' })).toBeVisible();
   await page.getByRole('button', { name: '4 sterren' }).click();
   await expect(page.getByText('4 / 5')).toBeVisible();
