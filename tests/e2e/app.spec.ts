@@ -695,10 +695,10 @@ test('recepten: invullen via het template, porties omrekenen, afvinken, timer, g
   await expect(page.getByRole('heading', { name: /Romige linzensoep/ })).toBeVisible();
   await page.getByRole('button', { name: 'Meer porties' }).click();
   await page.getByRole('button', { name: 'Meer porties' }).click();
-  await expect(page.getByRole('button', { name: '400 g rode linzen' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '2 ui' })).toBeVisible();
-  await page.getByRole('button', { name: '400 g rode linzen' }).click();
-  await expect(page.getByRole('button', { name: '400 g rode linzen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: '2 ui' })).toBeVisible();
+  await page.getByRole('checkbox', { name: '400 g rode linzen' }).click();
+  await expect(page.getByRole('checkbox', { name: '400 g rode linzen' })).toBeChecked();
   // Timer alleen bij een stap met een tijd.
   await expect(page.getByRole('button', { name: /^Timer/ })).toHaveCount(1);
   await page.getByRole('button', { name: 'Timer 15:00' }).click();

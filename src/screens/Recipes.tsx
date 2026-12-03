@@ -1,9 +1,9 @@
 // Recepten (D34): de Receptenkist als onderdeel van Bijdehand. Functionaliteit eerst; de opmaak volgt later.
 // Lijst (zoeken, labels, sorteren) · detail om mee te koken (porties omrekenen, afvinken, stap-timers, scherm blijft aan)
 // · bewerken in een venster (ook via het JSON-template dat Claude in de chat teruggeeft).
-import { Check, ClipboardCopy, ExternalLink, Globe, Pause, Pencil, Play, Plus, RotateCcw, Search as SearchIcon, Star, StarHalf, Timer, Trash2, Undo2, X } from 'lucide-react';
+import { Check, ClipboardCopy, ExternalLink, Globe, Minus, Pause, Pencil, Play, Plus, RotateCcw, Search as SearchIcon, Star, StarHalf, Timer, Trash2, Undo2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AutoText, BrandHeader, BrandPanel, Empty, Sheet, TopBar, TypeIcon } from '../components/ui';
+import { AutoText, BrandHeader, BrandPanel, Empty, Section, Sheet, TopBar, TypeIcon } from '../components/ui';
 import type { FieldValue, Item } from '../data/model';
 import {
   fieldsFromTemplate, formatDuration, parseIngredient, parseServings, scaleAmount, stepSeconds, TAG_GROUPS, formatIngredient, firstGrapheme,
@@ -23,7 +23,7 @@ const COLLECTION = '/verzameling/recipe';
 
 type Sort = 'az' | 'nieuw' | 'sterren' | 'gemaakt';
 const SORTS: { value: Sort; label: string }[] = [
-  { value: 'az', label: 'A–Z' }, { value: 'nieuw', label: 'Nieuwste eerst' }, { value: 'sterren', label: 'Hoogste waardering' }, { value: 'gemaakt', label: 'Laatst gemaakt' },
+  { value: 'az', label: 'A–Z' }, { value: 'nieuw', label: 'Nieuwste' }, { value: 'sterren', label: 'Sterren' }, { value: 'gemaakt', label: 'Gemaakt' },
 ];
 
 /** Titel zonder emoji of leestekens vooraan, voor A–Z. */
@@ -49,6 +49,7 @@ export function RecipeCollection() {
   const [tags, setTags] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>('az');
   const [creating, setCreating] = useState(false);
+  const [allLabels, setAllLabels] = useState(false);
   const all = useMemo(() => liveItems.filter((i) => i.type === 'recipe'), [liveItems]);
   // Labels op aantal (meest gebruikt eerst), hoofdletterongevoelig samengevoegd.
   const labels = useMemo(() => {
@@ -95,22 +96,18 @@ export function RecipeCollection() {
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Zoek recept of ingrediënt" aria-label="Zoeken in recepten" enterKeyHint="search" />
               {q && <button type="button" className="icon-btn subtle" aria-label="Wissen" onClick={() => setQ('')}><X size={18} /></button>}
             </form>
-            <div className="rc-tools">
-              <label className="rc-sort">
-                <span>Sorteren</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sorteren">
-                  {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                </select>
-              </label>
+            <div className="chips rc-labels" role="group" aria-label="Filter op label">
+              <select className="chip rc-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sorteren">
+                {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              {(allLabels ? labels : labels.slice(0, 8)).map((l) => {
+                const on = tags.some((t) => fold(t) === fold(l.label));
+                return <button key={l.label} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleTag(l.label)}>{l.label}</button>;
+              })}
+              {labels.length > 8 && (
+                <button type="button" className="chip chip-add" aria-expanded={allLabels} onClick={() => setAllLabels(!allLabels)}>{allLabels ? 'Minder' : `+${labels.length - 8}`}</button>
+              )}
             </div>
-            {labels.length > 0 && (
-              <div className="chips rc-labels" role="group" aria-label="Filter op label">
-                {labels.map((l) => {
-                  const on = tags.some((t) => fold(t) === fold(l.label));
-                  return <button key={l.label} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleTag(l.label)}>{l.label}</button>;
-                })}
-              </div>
-            )}
           </div>
         )}
       </BrandPanel>
@@ -439,105 +436,119 @@ export function RecipeDetail({ item }: { item: Item }) {
   const url = /^https?:\/\//i.test(str(f.url)) ? str(f.url) : '';
   const labels = list(f.traits);
 
+  const remove = async () => {
+    await repo.deleteItem(item.id);
+    goBack(COLLECTION);
+    toast('Naar prullenbak verplaatst', { action: { label: 'Ongedaan maken', run: () => void repo.restoreItem(item.id) } });
+  };
+  const sub = [str(f.prepTime), base === null && str(f.servings) ? `voor ${str(f.servings)}` : ''].filter(Boolean).join(' · ');
+
   return (
-    <div className="screen rc-detail">
-      <TopBar back={COLLECTION} title="" actions={<button type="button" className="icon-btn" aria-label="Recept bewerken" onClick={() => setEditing(true)}><Pencil size={20} /></button>} />
-      <h1 className="rc-title">{str(f.icon) && <span aria-hidden="true">{str(f.icon)} </span>}{item.title || 'Zonder titel'}</h1>
-      {labels.length > 0 && <ul className="r-tags" aria-label="Labels">{labels.map((t) => <li key={t}>{t}</li>)}</ul>}
-      <StarPicker item={item} />
-      <div className="rc-meta">
-        {str(f.prepTime) && <span><Timer size={16} aria-hidden="true" /> {str(f.prepTime)}</span>}
-        {base !== null && portions !== null ? (
-          <span className="rc-stepper">
-            <button type="button" className="icon-btn" aria-label="Minder porties" disabled={portions <= 1} onClick={() => setPortions(Math.max(1, portions - 1))}>−</button>
-            <b aria-live="polite">{portions}</b>
-            <button type="button" className="icon-btn" aria-label="Meer porties" onClick={() => setPortions(portions + 1)}>+</button>
-            <span>{portions === 1 ? 'persoon' : 'personen'}{ratio !== 1 && <small className="hint"> (aangepast)</small>}</span>
-          </span>
-        ) : str(f.servings) ? <span>Voor {str(f.servings)}</span> : null}
+    <div className="screen">
+      <TopBar back={COLLECTION} title="Recept" actions={<button type="button" className="icon-btn" aria-label="Recept bewerken" onClick={() => setEditing(true)}><Pencil size={20} /></button>} />
+      <div className="r-head">
+        <h1 className="r-title rc-title">{str(f.icon) && <span aria-hidden="true">{str(f.icon)} </span>}{item.title || 'Zonder titel'}</h1>
       </div>
-      <div className="rc-made">
-        {times > 0 ? (
-          <>
-            <span>Gemaakt{times > 1 ? ` (${times}×)` : ''}{str(f.lastMade) ? `, laatst op ${formatDate(str(f.lastMade))}` : ''}</span>
-            <button type="button" className="btn btn-small" onClick={markMade}><Plus size={16} /> Weer gemaakt</button>
-            <button type="button" className="icon-btn" aria-label="Terugzetten naar niet gemaakt" onClick={unmark}><Undo2 size={18} /></button>
-          </>
-        ) : (
-          <button type="button" className="btn btn-small btn-primary" onClick={markMade}><Check size={16} /> Ik heb dit gemaakt</button>
-        )}
-      </div>
-      {url && (
-        <a className="btn rc-source" href={url} target="_blank" rel="noopener noreferrer">
-          <Globe size={18} aria-hidden="true" /> {url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      )}
-
-      <section className="rc-block" aria-labelledby="rc-ing-h">
-        <div className="rc-block-head">
-          <h2 id="rc-ing-h">Ingrediënten</h2>
-          {ingredients.length > 0 && <button type="button" className="icon-btn" aria-label="Kopieer boodschappenlijst" onClick={() => void copyList()}><ClipboardCopy size={20} /></button>}
+      {(sub || labels.length > 0) && (
+        <div className="r-info">
+          {sub && <p className="r-sub">{sub}</p>}
+          {labels.length > 0 && <ul className="r-tags" aria-label="Labels">{labels.map((t) => <li key={t}>{t}</li>)}</ul>}
         </div>
-        {ingredients.length === 0 ? <p className="hint">Nog geen ingrediënten.</p> : (
-          <ul className="rc-checks">
-            {ingredients.map((l, n) => (
-              <li key={n}>
-                <button type="button" className={`rc-check ${haveIng[n] ? 'on' : ''}`} aria-pressed={!!haveIng[n]} onClick={() => setHaveIng({ ...haveIng, [n]: !haveIng[n] })}>
-                  <span className="rc-box" aria-hidden="true">{haveIng[n] && <Check size={16} />}</span>
-                  <span>{line(l)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      )}
+      <StarPicker item={item} />
+      {times > 0 && (
+        <p className="r-sub rc-made">
+          Gemaakt{times > 1 ? ` (${times}×)` : ''}{str(f.lastMade) ? `, laatst op ${formatDate(str(f.lastMade))}` : ''}
+          <button type="button" className="icon-btn" aria-label="Terugzetten naar niet gemaakt" onClick={unmark}><Undo2 size={18} /></button>
+        </p>
+      )}
+      <div className="r-actions">
+        <button type="button" className="btn" onClick={markMade}>
+          {times > 0 ? <><Plus size={18} aria-hidden="true" /> Weer gemaakt</> : <><Check size={18} aria-hidden="true" /> Ik heb dit gemaakt</>}
+        </button>
+        {url && (
+          <a className="btn" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Bron ${url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}`}>
+            <Globe size={18} aria-hidden="true" /> Bron <ExternalLink size={14} aria-hidden="true" />
+          </a>
         )}
-      </section>
+      </div>
 
-      <section className="rc-block" aria-labelledby="rc-steps-h">
-        <div className="rc-block-head"><h2 id="rc-steps-h">Bereidingswijze</h2></div>
-        {steps.length === 0 ? <p className="hint">Nog geen stappen.</p> : (
-          <ol className="rc-steps">
-            {steps.map((s, n) => {
-              const sec = stepSeconds(s);
-              const t = timers[n];
-              return (
-                <li key={n} className={doneStep[n] ? 'done' : ''}>
-                  <button type="button" className="rc-step" aria-pressed={!!doneStep[n]} onClick={() => setDoneStep({ ...doneStep, [n]: !doneStep[n] })}>
-                    <span className="rc-num" aria-hidden="true">{doneStep[n] ? <Check size={16} /> : n + 1}</span>
-                    <span>{s}</span>
+      <Section
+        title="Ingrediënten"
+        action={ingredients.length > 0 && <button type="button" className="icon-btn" aria-label="Kopieer boodschappenlijst" onClick={() => void copyList()}><ClipboardCopy size={20} /></button>}
+      >
+        {base !== null && portions !== null && (
+          <div className="rc-stepper">
+            <button type="button" className="icon-btn" aria-label="Minder porties" disabled={portions <= 1} onClick={() => setPortions(Math.max(1, portions - 1))}><Minus size={18} /></button>
+            <b aria-live="polite">{portions}</b>
+            <button type="button" className="icon-btn" aria-label="Meer porties" onClick={() => setPortions(portions + 1)}><Plus size={18} /></button>
+            <span>{portions === 1 ? 'persoon' : 'personen'}{ratio !== 1 && <span className="hint"> · hoeveelheden aangepast</span>}</span>
+          </div>
+        )}
+        {ingredients.length === 0 ? <p className="hint">Nog geen ingrediënten.</p> : (
+          <div className="checklist">
+            <ul>
+              {ingredients.map((l, n) => (
+                <li key={n} className={`entry rc-entry ${haveIng[n] ? 'done' : ''}`}>
+                  <button type="button" className="check" role="checkbox" aria-checked={!!haveIng[n]} aria-label={line(l)} onClick={() => setHaveIng({ ...haveIng, [n]: !haveIng[n] })}>
+                    {haveIng[n] && <Check size={18} strokeWidth={3} />}
                   </button>
-                  {sec !== null && (
-                    <div className="rc-timer">
-                      {!t ? (
-                        <button type="button" className="btn btn-small" onClick={() => startTimer(n, sec)}><Timer size={16} /> Timer {formatDuration(sec)}</button>
-                      ) : leftOf(t) === 0 ? (
-                        <>
-                          <b className="rc-ready" role="status">Klaar!</b>
-                          <button type="button" className="icon-btn" aria-label={`Timer stap ${n + 1} opnieuw`} onClick={() => resetTimer(n)}><RotateCcw size={18} /></button>
-                        </>
-                      ) : (
-                        <>
-                          <b className="rc-time">{formatDuration(leftOf(t))}</b>
-                          <button type="button" className="icon-btn" aria-label={t.endsAt !== null ? `Timer stap ${n + 1} pauzeren` : `Timer stap ${n + 1} hervatten`} onClick={() => toggleTimer(n)}>
-                            {t.endsAt !== null ? <Pause size={18} /> : <Play size={18} />}
-                          </button>
-                          <button type="button" className="icon-btn" aria-label={`Timer stap ${n + 1} stoppen`} onClick={() => resetTimer(n)}><RotateCcw size={18} /></button>
-                        </>
+                  <span className="rc-text">{line(l)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+
+      <Section title="Bereidingswijze">
+        {steps.length === 0 ? <p className="hint">Nog geen stappen.</p> : (
+          <div className="checklist">
+            <ol className="rc-steps">
+              {steps.map((s, n) => {
+                const sec = stepSeconds(s);
+                const t = timers[n];
+                return (
+                  <li key={n} className={`entry rc-entry ${doneStep[n] ? 'done' : ''}`}>
+                    <button type="button" className="check rc-num" role="checkbox" aria-checked={!!doneStep[n]} aria-label={`Stap ${n + 1}`} onClick={() => setDoneStep({ ...doneStep, [n]: !doneStep[n] })}>
+                      {doneStep[n] ? <Check size={18} strokeWidth={3} /> : <span>{n + 1}</span>}
+                    </button>
+                    <div className="rc-step-body">
+                      <span className="rc-text">{s}</span>
+                      {sec !== null && (
+                        <div className="rc-timer">
+                          {!t ? (
+                            <button type="button" className="btn btn-small" onClick={() => startTimer(n, sec)}><Timer size={16} /> Timer {formatDuration(sec)}</button>
+                          ) : leftOf(t) === 0 ? (
+                            <>
+                              <b className="rc-ready" role="status">Klaar!</b>
+                              <button type="button" className="icon-btn" aria-label={`Timer stap ${n + 1} opnieuw`} onClick={() => resetTimer(n)}><RotateCcw size={18} /></button>
+                            </>
+                          ) : (
+                            <>
+                              <b className="rc-time">{formatDuration(leftOf(t))}</b>
+                              <button type="button" className="icon-btn" aria-label={t.endsAt !== null ? `Timer stap ${n + 1} pauzeren` : `Timer stap ${n + 1} hervatten`} onClick={() => toggleTimer(n)}>
+                                {t.endsAt !== null ? <Pause size={18} /> : <Play size={18} />}
+                              </button>
+                              <button type="button" className="icon-btn" aria-label={`Timer stap ${n + 1} stoppen`} onClick={() => resetTimer(n)}><RotateCcw size={18} /></button>
+                            </>
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
-      </section>
+      </Section>
 
-      <section className="rc-block">
-        <div className="field">
-          <label htmlFor="rc-notes">Mijn notities</label>
-          <AutoText id="rc-notes" value={body} onChange={(e) => setBody(e.target.value)} onBlur={flushBody} placeholder="Wat pas je aan, wat viel op?" minRows={2} />
-        </div>
-      </section>
+      <Section title="Mijn notities">
+        <AutoText value={body} onChange={(e) => setBody(e.target.value)} onBlur={flushBody} placeholder="Wat pas je aan, wat viel op?" aria-label="Mijn notities" minRows={2} />
+      </Section>
+
+      <button type="button" className="btn btn-ghost btn-danger-text" onClick={() => void remove()}><Trash2 size={18} /> Recept verwijderen</button>
 
       <RecipeSheet item={item} open={editing} onClose={() => setEditing(false)} />
     </div>
