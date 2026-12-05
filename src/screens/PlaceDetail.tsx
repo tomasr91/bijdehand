@@ -4,7 +4,7 @@ import { ChevronDown, ExternalLink, Globe, Heart, Navigation, Trash2 } from 'luc
 import { useLayoutEffect, useRef, useState } from 'react';
 import { labelsOf } from '../components/cards';
 import { FieldEditor } from '../components/editors';
-import { AutoText, Section } from '../components/ui';
+import { AutoText, Section, typeColor } from '../components/ui';
 import { fieldDef, TYPE_MAP } from '../data/itemTypes';
 import type { Item } from '../data/model';
 import * as repo from '../data/repo';
@@ -95,7 +95,7 @@ export function PlaceBody({ item, title, setTitle, flushTitle, body, setBody, fl
 
   return (
     <>
-      <div className="r-head">
+      <div className="r-head" style={{ '--tc': typeColor(item.type) } as React.CSSProperties}>
         <AutoText className="title-input r-title" value={title} onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))} onBlur={flushTitle} placeholder={def.titlePlaceholder} aria-label="Naam" minRows={1} enterKeyHint="done" />
         <button type="button" className={`icon-btn r-fav ${fav ? 'on' : ''}`} aria-pressed={fav} aria-label="Favoriet" onClick={() => void tracked(repo.setField(item.id, 'favorite', fav ? null : true))}>
           <Heart size={24} fill={fav ? 'currentColor' : 'none'} />

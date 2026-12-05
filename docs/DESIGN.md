@@ -17,24 +17,22 @@ Status: **[Gebouwd]** tenzij anders vermeld. De tokens staan bovenaan `src/style
 
 ## Visuele stijl
 
-- **Eén lijn (D25):** hoofdschermen (beginscherm, Restaurants, Uitjes, Dates, Congressen, Kleding, Albums, Recepten, Paklijst, Inbox) hebben de merkkop met daaronder een blok in de achtergrondkleur (filters of voortgang); detailschermen,
-  Instellingen, Zoeken en Prullenbak een lichte kopbalk. Overal losse kaarten (titel 17 px vet, grijze regel eronder) en
-  sectiekoppen in `--heading`.
-- **Even hoog overal:** elke merkkop is één rij (terug · titel met ondertitel · hoogstens twee knoppen); titel en ondertitel
-  blijven op één regel. Meer knoppen gaan naar het plakkende blok eronder.
-- **Statusbalk:** overal in de merkkleur (`meta theme-color` en `theme_color` in het manifest, D30). De balk onderaan (bij de gebaren-streep) hoort bij Android/de browser en is niet te kleuren.
-- **Kleuren (D30, palet C · salie & mosterd):** merkkop donkergroen `--brand #2f4a3e` met ondertitel in mosterd, ronde plusknop
-  mosterd `#e2a72e` met donkere plus, accenten (links, actieve keuze, sterren) in oker `--accent #96680b`, achtergrond `#f4f5f0`,
-  kaarten wit.
-- **Merkkop:** op de hoofdschermen een donkergroen vlak (`--brand #2f4a3e`)
-  met titel, cursieve ondertitel en een lijntekening op lage dekking; scrolt weg. Het lichte blok met de bediening schuift er
-  overheen en blijft bovenaan plakken. Idee overgenomen van *Uit in 030*, in de eigen kleur. Kopjes in `--heading`.
-- **Kleuren (vóór D30, vervangen):** zie de regel *Kleuren (D30)* hierboven. Groepkleuren alleen in iconen: Inspiratie oker, Praktisch groen, Naslag
-  blauw, Bronnen paars, Inbox grijs. Alleen een licht thema (op verzoek van de eigenaar): geen donkere modus, ook niet als het systeem donker is.
-- **Typografie:** systeemlettertype, basis 16 px. Paginatitels 22–28 px vet, sectiekoppen 15 px
-  gedempt.
-- **Vormen:** kaarten met 14 px afgeronde hoeken, een dunne rand en een subtiele schaduw.
-  Knoppen en chips zijn pilvormig.
+- **Stijl B · strak en modern (D35):** lichte basis `--bg #f1f2ee`, witte vlakken zonder rand, donkere tekst `#151a17`.
+  Gekozen uit twee richtingen (ontwerp *Bijdehand – twee stijlrichtingen*). Donkergroen `--brand #2f4a3e` en mosterd `#f0c95a`
+  blijven het merk (Inbox-blok, plusknop).
+- **Lettertype:** *Plus Jakarta Sans* (variabel), meegeleverd in de app (`@fontsource-variable/plus-jakarta-sans`), dus offline en
+  zonder Google. Titels 28–34 px extra vet met iets krappe letterafstand; groepskoppen 13 px hoofdletters, gedempt.
+- **Kleur per soort:** elke soort heeft een eigen kleur (`typeColor` in `src/components/ui.tsx`): restaurants terracotta, recepten
+  oker, uitjes groen, dates roze, boeken paars, albums blauw, congressen leisteen, kleding petrol, paklijst olijf. Het icoon staat wit
+  op een vierkant in die kleur; je cijfer bij plekken staat in een blokje in die kleur, het hartje ook.
+- **Kop van hoofdschermen:** geen gekleurd vlak meer. Eén rij met terug en ronde witte knoppen, daaronder het icoon van de soort,
+  de titel en een gedempte ondertitel. Het blok met de bediening (filters, zoeken) plakt bovenaan tijdens scrollen. Detailschermen,
+  Instellingen, Zoeken en Prullenbak houden een lichte kopbalk.
+- **Lijsten:** één witte kaart per groep (bijv. per plaats) met dunne scheidingslijnen, in plaats van losse kaarten met rand en schaduw.
+- **Statusbalk:** in de achtergrondkleur `#f1f2ee` (`meta theme-color` en `theme_color` in het manifest; een geïnstalleerde app
+  neemt de manifestkleur pas over na opnieuw installeren). Alleen een licht thema: geen donkere modus.
+- **Vormen:** afgeronde hoeken 18 px (kaarten) en 12 px (velden), keuzeschakelaar als grijze baan met wit actief vak,
+  chips pilvormig (actief zwart). Plusknop rond, 56 px, zwart met mosterd plus.
 - **Contrast:** gericht op WCAG AA; status wordt nooit alleen met kleur aangeduid (er staat altijd tekst bij).
 
 ## Aanraakvlakken en invoer
@@ -67,10 +65,9 @@ hoofdscherm, ook startpagina en `start_url`), **Instellingen** (tandwiel rechtsb
 
 ## Hoofdscherm
 
-- **Merkkop** (D24, kleur D30): donkergroen vlak (`--brand`) met **Bijdehand**, ondertitel *Alles wat je wilt onthouden.*,
-  een eigen lijntekening (notitieboek) en het tandwiel. De inhoud schuift er met een afgeronde bovenkant overheen.
-- **Inbox** als balk, alleen als er iets in staat.
-- **Tegels** alleen voor soorten waar iets in zit, grootste eerst.
+- **Kop** (D35): datum in donkergroen, daaronder **Bijdehand** groot, rechts het tandwiel.
+- **Inbox** als donkergroen blok met het aantal groot in mosterd, alleen als er iets in staat.
+- **Soorten** als lijst per groep (*Inspiratie*, *Praktisch*): gekleurd icoon, naam, aantal; alleen soorten waar iets in zit, grootste eerst.
 - Lege soorten staan er niet. Bij *Soort kiezen* (Toevoegen) staan eerst de soorten die je gebruikt; de rest ingeklapt
   onder **Andere soorten**.
 - **Statusregel** synchronisatie: "Bijgewerkt <tijd> · Claude deelt elke dinsdag in"; rood bij een fout; zonder
@@ -107,11 +104,11 @@ verbanden, tags, eerdere versies en metadata.
 
 | Soort | Lijstweergave |
 |---|---|
-| Paklijst | Er is **één** paklijst (D23): de tegel op het hoofdscherm opent hem meteen, zonder tussenscherm; is er nog geen, dan een knop *Paklijst maken*. Geen ronde +; Toevoegen met soort Paklijst vult de bestaande lijst aan (dubbele punten overgeslagen). Detail: merkkop met de naam; daaronder plakt *N van M ingepakt* met voortgangsbalk en **Alles uitvinken** (met *Ongedaan maken*); de checklist als één kaart; daaronder notities. Een geplakte lijst met meerdere regels wordt per regel een punt, ook bij Toevoegen (D22) |
-| Restaurants, Uitjes, Dates | Eigen scherm per soort, één bestand voor alle drie (`src/screens/Places.tsx`, D26; uitjes en dates hebben eigen lijntekeningen in de kop). Eén filterrij **Alle · Nog niet · Geweest** (afgeleid van je cijfer); labelfilter via de filterknop in de kopbalk (sheet met labels; actief filter als chip met ✕, stip op de knop). Merkkop met *N plekken · N geweest* en de knoppen zoeken en kaart; het filterblok plakt bovenaan: *Alle 30 · Nog niet 15 · Geweest 15* met rechts de labelfilterknop. Per plaats een kop in de merkkleur (*Utrecht · 26*), grootste plaats eerst, daaronder **losse kaarten**: de **naam**, daaronder de eerste drie labels (*Fine dining, frans, michelinster*; zie `INDELEN.md`); rechts **hartje** en **je cijfer**, of niets als je er nog niet was. Filter (kopbalk): labels, ook "fine dining". Volgorde: favorieten, dan cijfer hoog → laag, dan nog niet geweest (op naam). **Kaart** via het kaarticoon (D16): start ingezoomd op de plaats met de meeste restaurants; alle punten rond, gevuld met cijfer = geweest, open = nog niet, met uitleg onder de kaart; tik → popup met *Openen*; knop *Waar ben ik*; daaronder "N zonder locatie" |
-| Albums | Merkkop (*8 albums · 2 geluisterd*), plakkend filter **Alle · Nog niet · Geluisterd** met aantallen, losse kaarten (titel vet, *artiest · status*) |
-| Recepten (D34) | Merkkop (*N recepten*, + rechtsboven), plakkend blok met alleen zoeken (op naam, ingrediënt of label; labels zelf staan niet in de lijst); altijd A–Z, geen sorteerkeuze; losse kaarten met emoji, naam, sterren · tijd. Detail in dezelfde lijn als restaurants: kopbalk *Recept* met potlood, grote titel, daaronder één rij: kleine sterren (tik = venster *Waardering* met grote sterren), bereidingstijd en een rond bronknopje (opent de bron). Geen labels en geen *gemaakt* (de velden blijven bewaard). Daaronder twee tabbladen **Ingrediënten · Bereiding** (wisselen met tikken of horizontaal vegen over de inhoud; korte schuifanimatie, uit bij *minder beweging*): Ingrediënten = porties −/+, kopieerknop en afvinken als checklist-kaart; Bereiding = genummerde stappen als checklist-kaart met timer onder de stap, daaronder *Mijn notities* (alleen op dit tabblad). Loopt er een timer, dan staat de resterende tijd in het tabblad *Bereiding*. Afvinken en timers blijven bij wisselen staan. Verwijderen staat alleen in het bewerkvenster (potlood) |
-| Inbox | Merkkop (*N nog in te delen · Claude deelt elke dinsdag in*), losse kaarten |
+| Paklijst | Er is **één** paklijst (D23): de regel op het hoofdscherm opent hem meteen, zonder tussenscherm; is er nog geen, dan een knop *Paklijst maken*. Geen ronde +; Toevoegen met soort Paklijst vult de bestaande lijst aan (dubbele punten overgeslagen). Detail: kop met de naam; daaronder plakt *N van M ingepakt* met voortgangsbalk en **Alles uitvinken** (met *Ongedaan maken*); de checklist als één kaart; daaronder notities. Een geplakte lijst met meerdere regels wordt per regel een punt, ook bij Toevoegen (D22) |
+| Restaurants, Uitjes, Dates | Eigen scherm per soort, één bestand voor alle drie (`src/screens/Places.tsx`, D26). Eén filterrij **Alle · Nog niet · Geweest** (afgeleid van je cijfer); labelfilter via de filterknop in de kopbalk (sheet met labels; actief filter als chip met ✕, stip op de knop). Kop met *N plekken · N geweest* en de knoppen zoeken en kaart; het filterblok plakt bovenaan: *Alle 30 · Nog niet 15 · Geweest 15* met rechts de labelfilterknop. Per plaats een kop in kleine hoofdletters (*UTRECHT · 26*), grootste plaats eerst, daaronder één kaart met per plek een regel: de **naam**, daaronder de eerste drie labels (*Fine dining, frans, michelinster*; zie `INDELEN.md`); rechts **hartje** en **je cijfer** in een blokje in de kleur van de soort, of niets als je er nog niet was. Filter (kopbalk): labels, ook "fine dining". Volgorde: favorieten, dan cijfer hoog → laag, dan nog niet geweest (op naam). **Kaart** via het kaarticoon (D16): start ingezoomd op de plaats met de meeste restaurants; alle punten rond, gevuld met cijfer = geweest, open = nog niet, met uitleg onder de kaart; tik → popup met *Openen*; knop *Waar ben ik*; daaronder "N zonder locatie" |
+| Albums | Kop (*8 albums · 2 geluisterd*), plakkend filter **Alle · Nog niet · Geluisterd** met aantallen, één kaart met regels (titel vet, *artiest · status*) |
+| Recepten (D34) | Kop (*N recepten*, + rechtsboven), plakkend blok met alleen zoeken (op naam, ingrediënt of label; labels zelf staan niet in de lijst); altijd A–Z, geen sorteerkeuze; één kaart met regels: emoji, naam, sterren · tijd. Detail: kopbalk *Recept* met potlood; daaronder een vlak in de kleur van de soort met de grote titel en één rij: kleine sterren (tik = venster *Waardering* met grote sterren), bereidingstijd en een rond bronknopje (opent de bron). Geen labels en geen *gemaakt* (de velden blijven bewaard). Daaronder twee tabbladen **Ingrediënten · Bereiding** (wisselen met tikken of horizontaal vegen over de inhoud; korte schuifanimatie, uit bij *minder beweging*): Ingrediënten = porties −/+, kopieerknop en afvinken als checklist-kaart; Bereiding = genummerde stappen als checklist-kaart met timer onder de stap, daaronder *Mijn notities* (alleen op dit tabblad). Loopt er een timer, dan staat de resterende tijd in het tabblad *Bereiding*. Afvinken en timers blijven bij wisselen staan. Verwijderen staat alleen in het bewerkvenster (potlood) |
+| Inbox | Kop (*N nog in te delen*), één kaart met regels |
 
 Filterchips voor een status zonder items worden verborgen.
 

@@ -3,7 +3,7 @@
 import { ChevronDown, ClipboardPaste, List, ListFilter, Map as MapIcon, Plus, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { labelsOf, PlaceRow } from '../components/cards';
-import { BrandHeader, BrandPanel, ChipGroup, Empty, Section, Segmented, Sheet, TypeIcon } from '../components/ui';
+import { BrandHeader, BrandPanel, ChipGroup, Empty, Section, Segmented, Sheet, TypeIcon, typeColor } from '../components/ui';
 import { hasBeen, TYPE_MAP } from '../data/itemTypes';
 import type { Item, TypeKey } from '../data/model';
 import { fold } from '../data/util';
@@ -91,7 +91,7 @@ export function PlaceCollection({ type }: { type: TypeKey }) {
   const newOne = () => add({ type, openAfter: true, mode: 'text' });
 
   return (
-    <div className="screen">
+    <div className="screen" style={{ '--tc': typeColor(type) } as React.CSSProperties}>
       <BrandHeader
         art={type}
         back="/verzamelingen"

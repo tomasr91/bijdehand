@@ -173,6 +173,10 @@ bevat geen geheimen.
   (vervangen door de sync, D14), voorbeeldgegevens in Instellingen, de proefversie als artifact (`build:artifact`, `seed.ts`,
   `VITE_PREVIEW`). Testgegevens staan nu in `src/data/testdata.ts` en worden in e2e als back-up teruggezet. Lege soorten
   staan niet meer op het hoofdscherm en bij *Soort kiezen* ingeklapt onder *Andere soorten*; (sinds D25 zijn de ongebruikte soorten helemaal weg). E2e draait volledig op 360 px, op 412 px en desktop alleen lay-out en kaart.
+- **D35 — 2026-12-05 — Stijl B: strak en modern.** Na twee ontworpen richtingen koos de eigenaar B. Lichte kop zonder gekleurd vlak,
+  lettertype Plus Jakarta Sans (meegeleverd via `@fontsource-variable/plus-jakarta-sans`, nieuwe dependency; werkt offline), eigen kleur
+  per soort (`typeColor`), lijsten als één kaart met scheidingslijnen, hoofdscherm als lijst per groep met een donkergroen Inbox-blok,
+  statusbalk in de achtergrondkleur. Vervangt de merkkop van D24 en de kleuren van D30. Alleen opmaak; geen gegevens of functies gewijzigd.
 - **D34 — 2026-12-03 — Receptenkist in Bijdehand.** Nieuwe soort `recipe` met eigen scherm (`src/screens/Recipes.tsx`) en
   module `src/data/recipe.ts` (ingrediëntregels uitlezen, porties omrekenen, tijd in een stap vinden, het Receptenkist-template omzetten).
   Ingrediënten en stappen zijn lijstvelden met één tekstregel per stuk; daardoor geen schemawijziging en blijven back-up, sync en

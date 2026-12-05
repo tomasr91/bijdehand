@@ -632,18 +632,18 @@ test('alleen licht thema: ook bij een donker systeem blijft de app licht', async
   await page.goto('/#/verzamelingen');
   await expect(page.getByRole('heading', { name: 'Bijdehand' })).toBeVisible();
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(244, 245, 240)');
+  expect(bg).toBe('rgb(241, 242, 238)');
   await ctx.close();
 });
 
 test('statusbalk van de browser heeft overal de merkkleur (ook voor Firefox: manifest)', async ({ page, request }) => {
   await page.goto('/#/verzamelingen');
   const color = () => page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'));
-  expect(await color()).toBe('#2f4a3e');
+  expect(await color()).toBe('#f1f2ee');
   await page.goto('/#/instellingen');
-  expect(await color()).toBe('#2f4a3e');
+  expect(await color()).toBe('#f1f2ee');
   const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest.theme_color).toBe('#2f4a3e');
+  expect(manifest.theme_color).toBe('#f1f2ee');
 });
 
 test('installeerbare PWA: manifest, iconen, service worker met eigen build-cache, offline openen', async ({ page, context, request }) => {

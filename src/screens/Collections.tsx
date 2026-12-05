@@ -11,7 +11,7 @@ import { BrandHeader, BrandPanel, Empty, Section, Segmented, TypeIcon } from '..
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getSyncStatus } from '../data/sync';
 import { formatDateTime } from '../data/util';
-import { isDone, TYPE_MAP, TYPES } from '../data/itemTypes';
+import { GROUPS, isDone, TYPE_MAP, TYPES } from '../data/itemTypes';
 import type { Item, TypeKey } from '../data/model';
 import { useAdd, useData } from '../ui/context';
 import { navigate } from '../ui/router';
@@ -36,29 +36,36 @@ export function Collections() {
       <BrandHeader
         art="home"
         title="Bijdehand"
-        sub="Alles wat je wilt onthouden."
         actions={<button type="button" className="icon-btn" aria-label="Instellingen" onClick={() => navigate('/instellingen')}><Settings size={22} /></button>}
       />
-      <BrandPanel />
       {inbox > 0 && (
-        <button type="button" className="banner banner-inbox" onClick={() => navigate('/inbox')}>
-          <InboxIcon size={20} />
-          <span><b>Inbox</b> · {inbox} nog in te delen</span>
-          <ChevronRight size={18} />
+        <button type="button" className="inbox-hero" aria-label={`Inbox · ${inbox} nog in te delen`} onClick={() => navigate('/inbox')}>
+          <b className="inbox-count" aria-hidden="true">{inbox}</b>
+          <span className="inbox-text" aria-hidden="true"><b>In de Inbox</b><small>Claude deelt dinsdag in</small></span>
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
       )}
       {used.length === 0 && inbox === 0 ? (
         <Empty title="Nog niets bewaard" text="Tik op + om iets te bewaren: een restaurant, een boek, een cadeau-idee. Je hoeft geen soort te kiezen." />
       ) : (
-        <div className="tiles">
-          {used.map((t) => (
-            <button key={t.key} type="button" className="tile" onClick={() => navigate(t.key === 'packing' && packing ? `/item/${packing.id}` : `/verzameling/${t.key}`)}>
-              <TypeIcon type={t.key} size={22} />
-              <span className="tile-label">{t.key === 'packing' ? t.label : t.plural}</span>
-              <span className="tile-count">{counts.get(t.key)}</span>
-            </button>
-          ))}
-        </div>
+        GROUPS.map((g) => {
+          const list = used.filter((t) => t.group === g.key);
+          if (!list.length) return null;
+          return (
+            <section key={g.key} className="section">
+              <h2 className="list-head">{g.label}</h2>
+              <div className="rows">
+                {list.map((t) => (
+                  <button key={t.key} type="button" className="row-link" onClick={() => navigate(t.key === 'packing' && packing ? `/item/${packing.id}` : `/verzameling/${t.key}`)}>
+                    <TypeIcon type={t.key} size={19} />
+                    <span className="row-label">{t.key === 'packing' ? t.label : t.plural}</span>
+                    <span className="row-count">{counts.get(t.key)}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })
       )}
       <SyncLine />
       {trash > 0 && (

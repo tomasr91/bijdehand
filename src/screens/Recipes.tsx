@@ -410,21 +410,21 @@ export function RecipeDetail({ item }: { item: Item }) {
   return (
     <div className="screen">
       <TopBar back={COLLECTION} title="Recept" actions={<button type="button" className="icon-btn" aria-label="Recept bewerken" onClick={() => setEditing(true)}><Pencil size={20} /></button>} />
-      <div className="r-head">
+      <div className="rc-hero">
         <h1 className="r-title rc-title">{str(f.icon) && <span aria-hidden="true">{str(f.icon)} </span>}{item.title || 'Zonder titel'}</h1>
-      </div>
-      <div className="rc-meta">
-        <button type="button" className="rc-rate" onClick={() => setRating(true)}
-          aria-label={stars(item) ? `Waardering ${String(stars(item)).replace('.', ',')} van 5, wijzigen` : 'Waardering geven'}>
-          <StarsView value={stars(item)} size={16} empty />
-        </button>
-        {str(f.prepTime) && <span className="rc-meta-item"><Timer size={16} aria-hidden="true" /> {str(f.prepTime)}</span>}
-        {base === null && str(f.servings) && <span className="rc-meta-item">voor {str(f.servings)}</span>}
-        {url && (
-          <a className="icon-btn rc-source" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Bron openen (${url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]})`}>
-            <ExternalLink size={18} aria-hidden="true" />
-          </a>
-        )}
+        <div className="rc-meta">
+          <button type="button" className="rc-rate" onClick={() => setRating(true)}
+            aria-label={stars(item) ? `Waardering ${String(stars(item)).replace('.', ',')} van 5, wijzigen` : 'Waardering geven'}>
+            <StarsView value={stars(item)} size={16} empty />
+          </button>
+          {str(f.prepTime) && <span className="rc-meta-item"><Timer size={16} aria-hidden="true" /> {str(f.prepTime)}</span>}
+          {base === null && str(f.servings) && <span className="rc-meta-item">voor {str(f.servings)}</span>}
+          {url && (
+            <a className="icon-btn rc-source" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Bron openen (${url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]})`}>
+              <ExternalLink size={18} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </div>
 
       <div className="segmented rc-tabs" role="tablist" aria-label="Recept">
