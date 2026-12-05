@@ -7,7 +7,7 @@ Status: **[Gebouwd]** tenzij anders vermeld. De tokens staan bovenaan `src/style
 1. **Mobiel eerst, één hand.** Ontwerp en test op 360–412 px. Grotere schermen voegen ruimte toe,
    maar geen ander gedrag.
 2. **Opslaan in één tik.** Een ronde toevoegknop rechtsonder, op elk scherm. Een soort kiezen is optioneel;
-   zonder soort gaat het naar de Inbox en deelt Claude het 's ochtends in.
+   zonder soort gaat het naar de Inbox en deelt Claude het op dinsdag in.
 3. **Rustig.** Warme, neutrale kleuren, veel witruimte en geen statistieken of decoratie die de inhoud
    verdringt.
 4. **Eerlijk.** Wat nog niet werkt, staat er niet. Beperkingen worden kort benoemd: bij herinneringen,
@@ -49,7 +49,7 @@ Status: **[Gebouwd]** tenzij anders vermeld. De tokens staan bovenaan `src/style
 
 Er is **geen navigatiebalk**. Op verzoek van de eigenaar zijn er drie onderdelen: **Verzamelingen** (het enige
 hoofdscherm, ook startpagina en `start_url`), **Instellingen** (tandwiel rechtsboven op het hoofdscherm) en
-**Toevoegen** (D29: alleen tekst, geen keuze link/checklist; een link via het deelmenu krijgt nog wel linkvelden; alles gaat naar de Inbox; de gekozen soort is een wens voor Claude, plus een optioneel veld *Tip voor Claude*; je tekst blijft heel) (ronde accentknop rechtsonder, 64 px; niet op de restaurantschermen — restaurants komen via de Inbox en Claude).
+**Toevoegen** (D29: alleen tekst, geen keuze link/checklist; een link via het deelmenu krijgt nog wel linkvelden; alles gaat naar de Inbox; de gekozen soort is een wens voor Claude, plus een optioneel veld *Tip voor Claude*; je tekst blijft heel) (ronde knop rechtsonder, 56 px; niet op de restaurantschermen — restaurants komen via de Inbox en Claude).
 
 | Breedte | Indeling |
 |---|---|
@@ -129,7 +129,7 @@ Te laat staat in rood en vandaag in accentkleur, steeds met tekst ("2 dagen te l
 | `Sheet` | Bottom sheet / dialoog, sluit met terugknop, Escape of tik buiten |
 | `ConfirmDialog` | Alleen voor onomkeerbare acties |
 | `ItemCard`, `SourceCard` | Compacte kaart met samenvatting per soort en snelle actie |
-| `TypeIcon`, `TypePicker` | Soorticoon (groepkleur) en keuzescherm per groep |
+| `TypeIcon`, `TypePicker` | Soorticoon (kleur per soort) en keuzescherm per groep |
 | `FieldsEditor` / `FieldEditor` | Typespecifieke velden met autosave; lijstveld (kenmerken) als chips met max. 6 suggesties |
 | `ProposalsSheet` | Voorstellen van Claude: per voorstel aan/uit, status (ok / let op / kan niet / blijft in Inbox), reden van Claude |
 | `PasteSheet` | Lijst plakken met live voorbeeld, duplicaten grijs en overgeslagen |
