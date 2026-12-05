@@ -61,7 +61,7 @@ export function SyncSettings() {
         </>
       ) : (
         <>
-          <p>Bewaar je gegevens automatisch in een <b>privé</b> GitHub-repo. Dan is er altijd een back-up, en kan Claude elke dag nieuwe items indelen en restaurants opzoeken.</p>
+          <p>Bewaar je gegevens automatisch in een <b>privé</b> GitHub-repo. Dan is er altijd een back-up, en kan Claude elke week nieuwe items indelen en restaurants opzoeken.</p>
           <div className="field">
             <label htmlFor="sync-repo">Repo</label>
             <input id="sync-repo" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="gebruikersnaam/bijdehand-data" value={repoName || status.repo} onChange={(e) => setRepoName(e.target.value)} />

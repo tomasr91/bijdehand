@@ -94,7 +94,7 @@ function ItemEditor({ item }: { item: Item }) {
           <Lightbulb size={20} />
           <span>
             {item.suggestion?.by === 'eigenaar'
-              ? (<>Claude zet het bij <b>{typeDef(item.suggestion.type)!.label}</b> <small>(jouw keuze; de dagelijkse taak deelt in)</small></>)
+              ? (<>Claude zet het bij <b>{typeDef(item.suggestion.type)!.label}</b> <small>(jouw keuze; Claude deelt dinsdag in)</small></>)
               : item.suggestion ? (<>Voorstel: <b>{typeDef(item.suggestion.type)!.label}</b> <small>({item.suggestion.reason}, vaste regel — geen AI)</small></>) : 'Nog niet ingedeeld. Claude deelt het in.'}
           </span>
           <div className="banner-actions">

@@ -51,7 +51,7 @@ De groepering (Inspiratie, Praktisch) en de soorten staan in één register
 
 | Scherm | Inhoud | Status |
 |---|---|---|
-| Inbox | Items zonder soort, met regelgebaseerd voorstel en "Indelen" in één tik; Claude deelt dagelijks in | [Gebouwd] (balk op het hoofdscherm als er iets in staat) |
+| Inbox | Items zonder soort, met regelgebaseerd voorstel en "Indelen" in één tik; Claude deelt elke dinsdag in | [Gebouwd] (balk op het hoofdscherm als er iets in staat) |
 | Verzamelingen | Het enige hoofdscherm: gebruikte soorten als tegels (grootste eerst), lege soorten ingeklapt, statusregel synchronisatie | [Gebouwd] (D15) |
 | Toevoegen | Ronde knop rechtsonder → bottom sheet: tekst, link of checklist; soort optioneel | [Gebouwd] |
 | Bronnen | Geen eigen scherm meer (D15): links horen bij een item en zijn daar te openen | [Gebouwd] |
@@ -67,7 +67,7 @@ De groepering (Inspiratie, Praktisch) en de soorten staan in één register
 | Aanmaken, bekijken, wijzigen (autosave), verwijderen met ongedaan maken + prullenbak | [Gebouwd] |
 | Koppelingen item↔item en item↔bron | [Gebouwd] |
 | Lijst plakken: een Keep-lijstje (één regel per item) in één keer toevoegen, met voorbeeld, duplicaatcontrole en ongedaan maken; restaurants als "Plaats - Naam (kenmerken)" | [Gebouwd] |
-| Aantekeningen laten indelen door Claude: via de privé repo, dagelijks; automatisch toegepast met *Ongedaan maken*; ingevulde velden gemarkeerd | [Gebouwd] — werkwijze in `INDELEN.md` |
+| Aantekeningen laten indelen door Claude: via de privé repo, elke dinsdag (en op verzoek); automatisch toegepast met *Ongedaan maken*; ingevulde velden gemarkeerd | [Gebouwd] — werkwijze in `INDELEN.md` |
 | Kaart met restaurants (en later andere plekken) | [Gebouwd] voor restaurants — zie `ARCHITECTURE.md` → Kaart |
 | Eerdere versies bekijken en terugzetten (o.a. kleermaten) | [Gebouwd] |
 | Duplicaatwaarschuwing (zelfde titel) en dezelfde link nooit dubbel als bron | [Gebouwd] |

@@ -140,7 +140,7 @@ belangrijk. Claude zet ze in deze volgorde, en laat een groep weg als er niets t
 
 ## Dagelijkse taak (route 2) — **[Gebouwd]**
 
-Een geplande Claude-taak draait **één keer per dag** (en op verzoek van de eigenaar: "Bijdehand bijwerken").
+Een geplande Claude-taak draait **elke dinsdag om 05:42** (en op verzoek van de eigenaar: "Bijdehand bijwerken").
 
 1. Kloon `tomasr91/bijdehand` (code, openbaar) en `tomasr91/bijdehand-data` (gegevens, privé); `npm ci` in de code-repo.
 2. `npx tsx scripts/claude-taak.ts todo ../bijdehand-data` geeft: Inbox-items, plekken (restaurants, uitjes, dates) die nog niet zijn opgezocht (`plekkenOpzoeken`, met `soort`)

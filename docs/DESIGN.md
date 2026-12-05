@@ -73,7 +73,7 @@ hoofdscherm, ook startpagina en `start_url`), **Instellingen** (tandwiel rechtsb
 - **Tegels** alleen voor soorten waar iets in zit, grootste eerst.
 - Lege soorten staan er niet. Bij *Soort kiezen* (Toevoegen) staan eerst de soorten die je gebruikt; de rest ingeklapt
   onder **Andere soorten**.
-- **Statusregel** synchronisatie: "Bijgewerkt <tijd> · Claude deelt elke ochtend in"; rood bij een fout; zonder
+- **Statusregel** synchronisatie: "Bijgewerkt <tijd> · Claude deelt elke dinsdag in"; rood bij een fout; zonder
   koppeling "Alleen op dit toestel bewaard · GitHub koppelen".
 
 ## Schermhiërarchie
@@ -111,7 +111,7 @@ verbanden, tags, eerdere versies en metadata.
 | Restaurants, Uitjes, Dates | Eigen scherm per soort, één bestand voor alle drie (`src/screens/Places.tsx`, D26; uitjes en dates hebben eigen lijntekeningen in de kop). Eén filterrij **Alle · Nog niet · Geweest** (afgeleid van je cijfer); labelfilter via de filterknop in de kopbalk (sheet met labels; actief filter als chip met ✕, stip op de knop). Merkkop met *N plekken · N geweest* en de knoppen zoeken en kaart; het filterblok plakt bovenaan: *Alle 30 · Nog niet 15 · Geweest 15* met rechts de labelfilterknop. Per plaats een kop in de merkkleur (*Utrecht · 26*), grootste plaats eerst, daaronder **losse kaarten**: de **naam**, daaronder de eerste drie labels (*Fine dining, frans, michelinster*; zie `INDELEN.md`); rechts **hartje** en **je cijfer**, of niets als je er nog niet was. Filter (kopbalk): labels, ook "fine dining". Volgorde: favorieten, dan cijfer hoog → laag, dan nog niet geweest (op naam). **Kaart** via het kaarticoon (D16): start ingezoomd op de plaats met de meeste restaurants; alle punten rond, gevuld met cijfer = geweest, open = nog niet, met uitleg onder de kaart; tik → popup met *Openen*; knop *Waar ben ik*; daaronder "N zonder locatie" |
 | Albums | Merkkop (*8 albums · 2 geluisterd*), plakkend filter **Alle · Nog niet · Geluisterd** met aantallen, losse kaarten (titel vet, *artiest · status*) |
 | Recepten (D34) | Merkkop (*N recepten*, + rechtsboven), plakkend blok met alleen zoeken (op naam, ingrediënt of label; labels zelf staan niet in de lijst); altijd A–Z, geen sorteerkeuze; losse kaarten met emoji, naam, sterren · tijd. Detail in dezelfde lijn als restaurants: kopbalk *Recept* met potlood, grote titel, daaronder één rij: kleine sterren (tik = venster *Waardering* met grote sterren), bereidingstijd en een rond bronknopje (opent de bron). Geen labels en geen *gemaakt* (de velden blijven bewaard). Daaronder twee tabbladen **Ingrediënten · Bereiding** (wisselen met tikken of horizontaal vegen over de inhoud; korte schuifanimatie, uit bij *minder beweging*): Ingrediënten = porties −/+, kopieerknop en afvinken als checklist-kaart; Bereiding = genummerde stappen als checklist-kaart met timer onder de stap, daaronder *Mijn notities* (alleen op dit tabblad). Loopt er een timer, dan staat de resterende tijd in het tabblad *Bereiding*. Afvinken en timers blijven bij wisselen staan. Verwijderen staat alleen in het bewerkvenster (potlood) |
-| Inbox | Merkkop (*N nog in te delen · Claude deelt elke ochtend in*), losse kaarten |
+| Inbox | Merkkop (*N nog in te delen · Claude deelt elke dinsdag in*), losse kaarten |
 
 Filterchips voor een status zonder items worden verborgen.
 
