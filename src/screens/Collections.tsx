@@ -97,7 +97,7 @@ function SyncLine() {
   }
   return (
     <p className="home-status">
-      <Cloud size={16} /> {st.lastAt ? `Bijgewerkt ${formatDateTime(st.lastAt)}` : 'Gekoppeld'} · Claude deelt elke dinsdag in
+      <Cloud size={16} /> {st.lastImportAt ? `Laatst ingelezen ${formatDateTime(st.lastImportAt)}` : 'Nog niets ingelezen'} · Claude deelt elke dinsdag in
     </p>
   );
 }

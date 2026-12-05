@@ -130,6 +130,7 @@ describe('synchroniseren', () => {
     const fresh = await repo.createItem({ type: null, title: 'Iets' });
     await connect('tomas/data', TOKEN);
     await syncNow();
+    expect((await getSyncStatus()).lastImportAt).toBeNull(); // gesynchroniseerd, maar nog niets van Claude ingelezen
     const exportedAt = JSON.parse(gh.files.get(DATA_PATH)!.text).exportedAt;
     await repo.updateItem(fresh.id, { body: 'na het delen gewijzigd' });
     gh.put('voorstellen/2026-10-25.json', JSON.stringify({
@@ -144,6 +145,7 @@ describe('synchroniseren', () => {
     expect(r.skippedFiles).toEqual(['kapot.json']);
     expect(gh.files.has('voorstellen/2026-10-25.json')).toBe(false); // verwerkt
     expect(gh.files.has('voorstellen/kapot.json')).toBe(true); // blijft staan
+    expect((await getSyncStatus()).lastImportAt).not.toBeNull(); // hoofdscherm: "Laatst ingelezen …"
     expect((await db.items.get(note.id))).toMatchObject({ type: 'restaurant', title: 'Pamir', fields: { cuisine: 'Afghaans', website: 'https://pamir.example/' } });
     expect((await db.items.get(fresh.id))?.type).toBeNull(); // na het delen gewijzigd: niet automatisch
     // De repo kreeg meteen de nieuwe stand.

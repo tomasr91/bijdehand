@@ -51,7 +51,7 @@ export function SyncSettings() {
     <Section title="Synchronisatie">
       {status.connected ? (
         <>
-          <p>Gekoppeld met <b>{status.repo}</b> (privé). Laatst bijgewerkt: <b>{status.lastAt ? formatDateTime(status.lastAt) : 'nog niet'}</b>.</p>
+          <p>Gekoppeld met <b>{status.repo}</b> (privé). Laatst gesynchroniseerd: <b>{status.lastAt ? formatDateTime(status.lastAt) : 'nog niet'}</b>. Laatst ingelezen van Claude: <b>{status.lastImportAt ? formatDateTime(status.lastImportAt) : 'nog niets'}</b>.</p>
           <p className="hint">De app slaat je gegevens daar automatisch op (bij openen, elke minuut na een wijziging en bij wegschakelen) en verwerkt voorstellen die Claude daar klaarzet.</p>
           {(error || status.error) && <p className="notice notice-error" role="alert">{error || status.error}</p>}
           <div className="stack">

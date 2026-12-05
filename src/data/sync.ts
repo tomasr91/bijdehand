@@ -15,7 +15,7 @@ import { nowIso } from './util';
 export const DATA_PATH = 'data/bijdehand.json';
 export const PROPOSALS_DIR = 'voorstellen';
 
-const K = { repo: 'sync:repo', token: 'sync:token', lastAt: 'sync:lastAt', lastPrint: 'sync:lastPrint', error: 'sync:error', applied: 'sync:applied', lastSha: 'sync:lastSha' } as const;
+const K = { repo: 'sync:repo', token: 'sync:token', lastAt: 'sync:lastAt', lastPrint: 'sync:lastPrint', error: 'sync:error', applied: 'sync:applied', lastSha: 'sync:lastSha', lastImportAt: 'sync:lastImportAt' } as const;
 
 export interface SyncConfig { repo: string; token: string }
 
@@ -23,6 +23,8 @@ export interface SyncStatus {
   connected: boolean;
   repo: string;
   lastAt: string | null;
+  /** Wanneer de app voor het laatst een voorstellenbestand van Claude heeft ingelezen (op dit toestel). */
+  lastImportAt: string | null;
   error: string | null;
 }
 
@@ -53,8 +55,8 @@ export async function getSyncConfig(): Promise<SyncConfig | null> {
 }
 
 export async function getSyncStatus(): Promise<SyncStatus> {
-  const [repo, token, lastAt, error] = await Promise.all([meta(K.repo), meta(K.token), meta(K.lastAt), meta(K.error)]);
-  return { connected: !!(repo && token), repo: repo ?? '', lastAt: lastAt ?? null, error: error ?? null };
+  const [repo, token, lastAt, error, lastImportAt] = await Promise.all([meta(K.repo), meta(K.token), meta(K.lastAt), meta(K.error), meta(K.lastImportAt)]);
+  return { connected: !!(repo && token), repo: repo ?? '', lastAt: lastAt ?? null, lastImportAt: lastImportAt ?? null, error: error ?? null };
 }
 
 /** Ontkoppelen: sleutel weg. Gegevens op het toestel en in de repo blijven staan. */
@@ -248,6 +250,7 @@ async function runSync(): Promise<SyncResult> {
         for (const r of ok) if (r.p.actie !== 'laten') result.applied.titles.push(r.p.titel || r.item?.title || '');
       }
       await rememberApplied(done);
+      await setMeta(K.lastImportAt, nowIso());
       await gh.deleteFile(f.path, file.sha, `Verwerkt door de app: ${f.name}`);
     }
 

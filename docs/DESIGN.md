@@ -70,7 +70,7 @@ hoofdscherm, ook startpagina en `start_url`), **Instellingen** (tandwiel rechtsb
 - **Soorten** als lijst per groep (*Inspiratie*, *Praktisch*): gekleurd icoon, naam, aantal; alleen soorten waar iets in zit, grootste eerst.
 - Lege soorten staan er niet. Bij *Soort kiezen* (Toevoegen) staan eerst de soorten die je gebruikt; de rest ingeklapt
   onder **Andere soorten**.
-- **Statusregel** synchronisatie: "Bijgewerkt <tijd> · Claude deelt elke dinsdag in"; rood bij een fout; zonder
+- **Statusregel** synchronisatie: "Laatst ingelezen <tijd> · Claude deelt elke dinsdag in" (wanneer de app voor het laatst voorstellen van Claude verwerkte; nog nooit: "Nog niets ingelezen"; het laatste synchroniseren staat in Instellingen); rood bij een fout; zonder
   koppeling "Alleen op dit toestel bewaard · GitHub koppelen".
 
 ## Schermhiërarchie
